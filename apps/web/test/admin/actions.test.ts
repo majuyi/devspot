@@ -228,6 +228,33 @@ describe.skipIf(!hasDb || !adminUrl)(
         expect((await events("draft")).map((e) => e.action)).toEqual(["edited"]);
       });
 
+      it("a map pin entered is the maintainer's; cleared, it is gone; both in the history (M4.1)", async () => {
+        const onsite = { locationMode: "onsite", city: "lagos", country: "NG" };
+        await run(
+          actions.saveOpportunity(
+            form({ ...fields("live", { ...onsite, pin: "6.4474, 3.4706" }), intent: "save" }),
+          ),
+        );
+        expect(await row("live")).toMatchObject({ lat: 6.4474, lng: 3.4706, geoSource: "manual" });
+        expect((await events("live")).at(-1)?.changes).toMatchObject({
+          lat: { from: null, to: 6.4474 },
+          lng: { from: null, to: 3.4706 },
+        });
+        // Saving again with the pin untouched leaves its source as it was.
+        await su.opportunity.update({ where: { id: ids.live }, data: { geoSource: "nominatim" } });
+        await run(
+          actions.saveOpportunity(
+            form({
+              ...fields("live", { ...onsite, title: "Renamed", pin: "6.4474, 3.4706" }),
+              intent: "save",
+            }),
+          ),
+        );
+        expect((await row("live")).geoSource).toBe("nominatim");
+        await run(actions.saveOpportunity(form({ ...fields("live", onsite), intent: "save" })));
+        expect(await row("live")).toMatchObject({ lat: null, lng: null, geoSource: null });
+      });
+
       it("saving with nothing changed writes nothing", async () => {
         const before = await row("live");
         await run(actions.saveOpportunity(form({ ...fields("live"), intent: "publish" })));

@@ -28,6 +28,8 @@ const BLANK: Editable = {
   city: null,
   venueName: null,
   venueAddress: null,
+  lat: null,
+  lng: null,
   regionsTags: [],
   requirementsText: null,
   tags: [],

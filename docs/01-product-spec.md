@@ -306,7 +306,10 @@ every endpoint and every shape, linking the raw document and the weekly snapshot
   or a warning that none were found (`05` §3). The organization and canonical URL are
   fixed. Dates are entered as the source states them, in Lagos time, with the time left empty
   unless the source gives one; a date is accepted only with a `fixed` or `multiRound`
-  deadline. Actions: Publish, Publish and next (opens the next item in review), Save
+  deadline. A venue's map pin is entered as "latitude, longitude", as a map app copies a
+  place, and never for a remote item; one entered or moved there is the maintainer's
+  (`geoSource = manual`), which the engine never replaces, and clearing it removes the pin
+  (M4.1). Actions: Publish, Publish and next (opens the next item in review), Save
   without publishing, Reject (with a reason: not an opportunity, or something else with a
   note), Merge or Split for an item the engine flagged as a copy (`05` §4), and Mark duplicate
   of: a search by title or

@@ -34,12 +34,12 @@ replaced by the engine). The volume is a handful of new addresses a day, far ins
 policy, and the 30 km and better-than-city checks keep a wrong pin off the map. `02` §7
 would gain one sentence: APIs we call under a published usage policy follow that policy.
 
-**Decision.** Pending: the maintainer.
+**Decision.** A, accepted by the maintainer on 2026-11-28.
 
 **Consequences, if A is accepted.** `engine geocode` runs after each engine run, capped per
 run. How many addresses it places is measured on production's before the map is built; if it
 places too few, B carries the gate.
 
-**Status.** Proposed
+**Status.** Accepted
 
 **Date.** 2026-11-28

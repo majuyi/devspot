@@ -88,6 +88,7 @@ export async function createManual(form: FormData, now: Date): Promise<string> {
           canonicalUrl,
           identityKey: identityKey(org.slug, { title: fields.title, ...dates }, now),
           discoveredVia: "manual",
+          ...(fields.lat !== null ? { geoSource: "manual" } : {}),
           extractionMethod: "manual",
           confidence: 1,
           status,
