@@ -1,5 +1,6 @@
 import { db, type Prisma } from "@devspot/db";
 import type { CitySlug, OpportunityDto } from "@devspot/schema";
+import type { MapEvent } from "@/ui/map";
 import { decodeCursor, KeyCursor } from "./cursor";
 import { OPEN, toOpportunityDto, withOrganization } from "./dto";
 import { type Keyset, keyOf, keysetAfter, keysetOrder } from "./keyset";
@@ -55,21 +56,53 @@ export async function countEvents(f: EventFilters = {}, { now = new Date() } = {
   return db.opportunity.count({ where: { AND: upcoming(f, now) } });
 }
 
-/** The place pills on `/events`: upcoming on-site and hybrid events per city, most first. */
-export async function eventCountsByCity({ now = new Date() } = {}) {
-  const groups = await db.opportunity.groupBy({
-    by: ["city"],
+export type EventPlace = { city: string; count: number; soon: boolean };
+
+/**
+ * The events map (M4.2): upcoming on-site and hybrid events with a city, within `to` when
+ * given. `places` counts them per city, most first, for the outline's dots and pills; an
+ * event starting within 7 days marks its city as soon. `events` carries each one's pin, if
+ * any, for the tile map.
+ */
+export async function eventPlaces({
+  now = new Date(),
+  to,
+}: {
+  now?: Date;
+  to?: string;
+} = {}): Promise<{ places: EventPlace[]; events: MapEvent[] }> {
+  const rows = await db.opportunity.findMany({
     where: {
       AND: [
-        ...upcoming({}, now),
+        ...upcoming({ to }, now),
         { city: { not: null }, locationMode: { in: ["onsite", "hybrid"] } },
       ],
     },
-    _count: true,
+    select: { slug: true, title: true, startsAt: true, city: true, lat: true, lng: true },
+    orderBy: [{ startsAt: "asc" }, { id: "asc" }],
   });
-  return groups
-    .flatMap((g) => (g.city ? [{ city: g.city, count: g._count }] : []))
-    .sort((a, b) => b.count - a.count || a.city.localeCompare(b.city));
+  const week = now.getTime() + 7 * 86_400_000;
+  const byCity = new Map<string, EventPlace>();
+  const events: MapEvent[] = [];
+  for (const r of rows) {
+    if (!r.city || !r.startsAt) continue;
+    const place = byCity.get(r.city) ?? { city: r.city, count: 0, soon: false };
+    place.count++;
+    if (r.startsAt.getTime() <= week) place.soon = true;
+    byCity.set(r.city, place);
+    events.push({
+      slug: r.slug,
+      title: r.title,
+      startsAt: r.startsAt.toISOString(),
+      city: r.city,
+      lat: r.lat,
+      lng: r.lng,
+    });
+  }
+  const places = [...byCity.values()].sort(
+    (a, b) => b.count - a.count || a.city.localeCompare(b.city),
+  );
+  return { places, events };
 }
 
 /**

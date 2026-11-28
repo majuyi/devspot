@@ -658,8 +658,7 @@ describe.skipIf(!hasDb)("pages, as a reader without JavaScript receives them", (
 
     it("upcoming events by start, a band per day, one under way first", async () => {
       const el = await events();
-      expect(text(el.querySelector("h1") as Element)).toBe("Events");
-      expect(text(el)).toContain("7 upcoming");
+      expect(text(el.querySelector("h1") as Element)).toBe("7 events");
       expect(rowSlugs(el)).toEqual([
         "ev-ongoing",
         "ev-today",
@@ -681,14 +680,47 @@ describe.skipIf(!hasDb)("pages, as a reader without JavaScript receives them", (
       expect(link(el, "Get these in your calendar")).toBe("/calendar?kinds=event#subscribe");
     });
 
-    it("a city keeps nationwide and online events and marks its pill", async () => {
+    it("the map band: a dot and a pill per city, drawn with no script (board Events map, M4.2)", async () => {
+      const el = await events();
+      const band = el.querySelector('section[aria-label="Events by city"]') as Element;
+      expect(band.querySelector('svg[role="img"]')?.getAttribute("aria-label")).toBe(
+        "Map of Nigeria. Ibadan 4, Lagos 3.",
+      );
+      expect(link(band, "Ibadan")).toBe("/events?city=ibadan");
+      expect(link(band, "Lagos")).toBe("/events?city=lagos");
+      // Ibadan's next event is 50 hours away: within the week, so its dot is amber.
+      expect(band.querySelector('circle[data-city="ibadan"]')?.getAttribute("class")).toContain(
+        "fill-amber",
+      );
+      const dates = el.querySelector('nav[aria-label="Dates"]') as Element;
+      expect(text(dates.querySelector('[aria-current="true"]') as Element)).toBe("All dates");
+      expect(link(dates, "This week")).toBe("/events?when=week");
+      // The zoom buttons are there for a script to wire up; nothing else needs one.
+      expect(band.querySelector('button[aria-label="Zoom in to the venues"]')).not.toBeNull();
+    });
+
+    it("a city keeps nationwide and online events, marks its pill, and offers all", async () => {
       const el = await events("city=lagos");
-      expect(text(el.querySelector("h1") as Element)).toBe("Events in Lagos");
+      expect(text(el.querySelector("h1") as Element)).toBe("Lagos · 3 events");
       expect(rowSlugs(el)).toEqual(["ev-ongoing", "ev-today", "ev-deadline"]);
-      const places = el.querySelector('nav[aria-label="Places"]') as Element;
-      expect(text(places.querySelector('[aria-current="true"]') as Element)).toBe("Lagos, 3 open");
-      expect(link(places, "All places")).toBe("/events");
-      expect(link(places, "Ibadan")).toBe("/events?city=ibadan");
+      expect(link(el, "Show all 7")).toBe("/events");
+      const band = el.querySelector('section[aria-label="Events by city"]') as Element;
+      const current = [...band.querySelectorAll('a[aria-current="true"]')].filter(
+        (a) => !a.closest('nav[aria-label="Dates"]'),
+      );
+      expect(current.map(text)).toEqual(["Lagos, 3 events"]);
+      expect(link(band, "Lagos")).toBe("/events");
+      expect(link(band, "Ibadan")).toBe("/events?city=ibadan");
+    });
+
+    it("This week keeps the next 7 days, on the map and in the list", async () => {
+      const el = await events("when=week");
+      expect(rowSlugs(el)).toEqual(["ev-ongoing", "ev-today", "ev-deadline", "ev-a"]);
+      const band = el.querySelector('section[aria-label="Events by city"]') as Element;
+      expect(band.querySelector('svg[role="img"]')?.getAttribute("aria-label")).toBe(
+        "Map of Nigeria. Lagos 3, Ibadan 1.",
+      );
+      expect(link(band, "Lagos")).toBe("/events?city=lagos&when=week");
     });
 
     it("an empty result explains itself; no axe violations", async () => {

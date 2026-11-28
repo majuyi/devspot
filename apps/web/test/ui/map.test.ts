@@ -1,6 +1,16 @@
 import { CITIES } from "@devspot/schema";
 import { describe, expect, it } from "vitest";
-import { dotRadius, MAP_HEIGHT, MAP_WIDTH, placeTone, project } from "@/ui/map";
+import {
+  dotRadius,
+  MAP_HEIGHT,
+  MAP_WIDTH,
+  PILL_HEIGHT,
+  pillWidth,
+  placePills,
+  placeTone,
+  project,
+  ZOOM_BOX,
+} from "@/ui/map";
 
 const NOW = new Date("2026-11-04T12:00:00Z");
 const inHours = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
@@ -65,5 +75,60 @@ describe("place colour: the most urgent item there (docs/07 §3)", () => {
     ["nothing dated", place(null, null), "none"],
   ] as const)("%s is %s", (_, p, tone) => {
     expect(placeTone(p, NOW)).toBe(tone);
+  });
+});
+
+describe("pills on the events map (board Events map, M4.2)", () => {
+  const pill = (slug: string, count = 1) => {
+    const c = CITIES.find((x) => x.slug === slug);
+    if (!c) throw new Error(slug);
+    return { city: slug, name: c.name, count, ...project(c.lat, c.lng) };
+  };
+  const clear = (placed: ReturnType<typeof placePills>["placed"]) => {
+    for (const [i, a] of placed.entries()) {
+      expect(a.left).toBeGreaterThanOrEqual(0);
+      expect(a.top).toBeGreaterThanOrEqual(0);
+      expect(a.left + a.width).toBeLessThanOrEqual(MAP_WIDTH + 1);
+      expect(a.top + PILL_HEIGHT).toBeLessThanOrEqual(MAP_HEIGHT + 1);
+      for (const b of [...placed.slice(i + 1), { ...ZOOM_BOX, height: ZOOM_BOX.height }]) {
+        const h = "height" in b ? (b.height as number) : PILL_HEIGHT;
+        const apart =
+          a.left + a.width <= b.left ||
+          b.left + b.width <= a.left ||
+          a.top + PILL_HEIGHT <= b.top ||
+          b.top + h <= a.top;
+        expect(apart, `${a.city} and ${"city" in b ? b.city : "the zoom buttons"}`).toBe(true);
+      }
+    }
+  };
+
+  it("places production's cities of 28 November, none overlapping", () => {
+    const cities = [
+      "ibadan",
+      "lagos",
+      "aba",
+      "asaba",
+      "benin-city",
+      "enugu",
+      "kano",
+      "lokoja",
+      "osogbo",
+      "port-harcourt",
+    ];
+    const { placed, overflow } = placePills(cities.map((c) => pill(c)));
+    clear(placed);
+    expect(placed.length + overflow.length).toBe(cities.length);
+    expect(placed.map((p) => p.city)).toEqual(expect.arrayContaining(["ibadan", "lagos", "kano"]));
+  });
+
+  it("when every city has events, the crowded ones go under the map, never on top", () => {
+    const { placed, overflow } = placePills(CITIES.map((c, i) => pill(c.slug, CITIES.length - i)));
+    clear(placed);
+    expect(placed.length + overflow.length).toBe(CITIES.length);
+    expect(overflow.length).toBeGreaterThan(0);
+  });
+
+  it("a pill is about as wide as its words", () => {
+    expect(pillWidth("Port Harcourt", 12)).toBeGreaterThan(pillWidth("Aba", 1));
   });
 });
