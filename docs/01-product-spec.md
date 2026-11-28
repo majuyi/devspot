@@ -192,7 +192,8 @@ column on the right.
   browse, with the countdown to `startsAt` ("Starts Fri"). Place pills filter by city (a
   city keeps nationwide and online events); `tags` works in the URL. "Next page" links, as
   on browse. Rendered per request.
-- Map view (M4): MapLibre GL, OpenFreeMap tiles, one pin per geocoded event, clustered; a
+- Map view (M4): MapLibre GL, OpenFreeMap tiles (credited "© OpenStreetMap contributors",
+  which also covers the Nominatim pins, ADR 0021), one pin per geocoded event, clustered; a
   side panel lists events in the current viewport; selecting a pin opens a panel with a
   countdown and a link. City selector recenters. Non-geocoded events show in the list with a
   "no map location" note.

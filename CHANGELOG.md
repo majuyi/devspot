@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Format: Keep a Changelo
 
 ## Unreleased
 
+- M4.1: `engine geocode`, after each engine run. Nominatim under its usage policy (ADR 0021, the one named exception to robots.txt): a pin only for a street or finer, within 30 km of the item's city, and named in the page's own words; a venue that only repeats the city gets none. Each address is asked once (found or not found); the loader clears the answer when the venue changes; a maintainer's pin is never touched. On production's 8 venues: 4 placed on the named street, 1 wrong match refused, 2 city-only not asked.
 - ADR 0021 (accepted 2026-11-28): geocode with Nominatim under its usage policy (one request a second, cached, attributed), since every public geocoder's robots.txt shuts out crawlers; a result is used only within 30 km of the item's city and more precise than the city. Pins by hand in `/admin` either way.
 - M4.1 (part): a map pin in `/admin`, as "latitude, longitude". Entered or moved, it is the maintainer's (`geoSource = manual`); cleared, it is gone; both are in the history. A remote item cannot have one. The engine's geocoder waits on ADR 0021.
 - M4.5: `/api`, the API's documentation, rendered on the server from the OpenAPI document: how to call it, every endpoint, parameter and response, and every shape, with no JavaScript. The footer's "API" and About's "open API" now open it. `06` §4 records why it is not Scalar or Redoc: `01` §3 asks every route to render without JavaScript.

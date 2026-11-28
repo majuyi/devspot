@@ -268,7 +268,7 @@ model Opportunity {
   venueAddress  String?
   lat           Float?
   lng           Float?
-  geoSource     String?             // "nominatim" | "manual"
+  geoSource     String?             // "nominatim" | "unfound" | "manual" (ADR 0021)
   regionsTags   String[]            // hints only: "africa", "west-africa", "global", "nigeria"
 
   requirementsText String?          // VERBATIM from the source. Never paraphrased. Rendered unmodified.
