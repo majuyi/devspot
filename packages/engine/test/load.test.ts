@@ -195,6 +195,7 @@ describe("invariant 4: the engine writes Opportunity only through the loader", (
   });
   it("only the database stages import @devspot/db", () => {
     expect(matching(/from "@devspot\/db"/).sort()).toEqual([
+      "geocode.ts",
       "load.ts",
       "raw-items.ts",
       "reextract.ts",

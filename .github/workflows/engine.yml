@@ -80,6 +80,10 @@ jobs:
         run: pnpm --silent engine reextract ${{ inputs.task == 'reextract-preview' && '--dry-run' || '' }} ${{ inputs.source && format('--source {0}', inputs.source) || '' }} 2>&1 | tee reextract.log
       - if: ${{ (success() || failure()) && !startsWith(inputs.task, 'reextract') }}
         run: pnpm --silent engine verify | tee verify.log
+      # Pins for in-person venues (M4.1, ADR 0021). A geocoder outage must not fail the run.
+      - if: ${{ (success() || failure()) && !startsWith(inputs.task, 'reextract') }}
+        continue-on-error: true
+        run: pnpm --silent engine geocode | tee geocode.log
       # Refreshes the site now rather than within 15 minutes (docs/02 §6). Skipped until the
       # REVALIDATE_SECRET secret and the SITE_URL variable exist.
       - if: success() || failure()

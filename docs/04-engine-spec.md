@@ -375,6 +375,21 @@ The exit code is 1 only on the run a source turns `erroring`, not on every run a
 `--limit N` is items per source, cut before dedupe so nothing is stored unread. `--dry-run`
 reads the registry, needs no database and sees every item as new. A source whose adapter is
 not written yet is skipped and logged, because it would otherwise fail the job for good.
+`geocode` (M4.1, ADR 0021, `src/geocode.ts`) runs after each engine run and pins in-person
+items in review or published that name a venue and a city. It asks Nominatim under its
+usage policy (one request a second, our User-Agent, every answer kept; `USAGE_POLICY_ORIGINS`
+in `src/http.ts` is the one exception to robots.txt): the venue and address together, then
+each alone, with the city added. A venue that only repeats the city ("Kano") is not asked:
+its pin would be the city's centre. An answer is used only when it is a street or finer
+(place rank 26+), within 30 km of the item's city, and named in the page's own words (every
+word of the place found is in the venue or address asked about); otherwise the item is
+stored `unfound` and not asked again until its venue changes. An address another item has
+an answer for is not asked again. The loader clears the engine's answer when a page names
+another venue; a maintainer's pin (`manual`) is never replaced or cleared. At most 20 new
+addresses a run. On production's 8 in-person venues (2026-11-28) it placed 4, each on the
+street the page names, refused 1 wrong match (another university in Osogbo), and asked
+nothing for 2 that only name their city.
+
 `--llm` arrives with the LLM extractor. `snapshot` (M4.4, `src/snapshot.ts`) needs `SITE_URL`
 and writes the files of `06` §5 with the API's own DTO mappers, which live in `@devspot/db`
 so the two cannot drift. An item stored by
