@@ -208,8 +208,9 @@ exists.
 - [x] **M4.4 Snapshot.** `engine snapshot`, `snapshot.yml`, release assets, schema
   validation. Check: `06` §5. The first release appears on the first Sunday run, or a
   manual run of `snapshot.yml`, after merge.
-- [ ] **M4.5 API docs page.** `/api` with the OpenAPI renderer. Check: renders offline
-  from `docs/schema/openapi.json`.
+- [x] **M4.5 API docs page.** `/api` with the OpenAPI renderer. Check: renders offline
+  from `docs/schema/openapi.json`. Rendered on the server from the same document, with no
+  script (`06` §4).
 
 ## M5 · Launch
 
