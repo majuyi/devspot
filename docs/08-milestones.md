@@ -188,8 +188,9 @@ week of live review.
 - [x] **M3.4 Review queue polish.** Evidence highlighting, ignore list on reject, duplicate
   merge and split. Check: a rejected `not-an-opportunity` URL is not re-queued after a
   content change.
-- [ ] **M3.5 Live week.** Rules only (ADR 0017). Review daily for a week, log
-  corrections. Check: gate numbers recorded in the PR that closes M3.
+- [x] **M3.5 Live week.** Rules only (ADR 0017). Review daily for a week, log
+  corrections. Check: gate numbers recorded in the PR that closes M3. Done 2026-11-28: 0
+  of 129 published items corrected (`docs/benchmarks/2026-W47.md`).
 
 ## M4 · Events, map, submissions
 
