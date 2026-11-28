@@ -24,6 +24,9 @@ export type Editable = {
   city: string | null;
   venueName: string | null;
   venueAddress: string | null;
+  /** The venue's map pin (M4.1). Entered here, it is the maintainer's: geoSource "manual". */
+  lat: number | null;
+  lng: number | null;
   regionsTags: string[];
   requirementsText: string | null;
   tags: string[];
@@ -45,6 +48,8 @@ export const EDITABLE_FIELDS = [
   "city",
   "venueName",
   "venueAddress",
+  "lat",
+  "lng",
   "regionsTags",
   "requirementsText",
   "tags",
@@ -86,6 +91,22 @@ export function lagosInputs(at: Date | null): { date: string; time: string } {
   const iso = new Date(at.getTime() + HOUR).toISOString();
   const time = iso.slice(11, 16);
   return { date: iso.slice(0, 10), time: time === "23:59" ? "" : time };
+}
+
+/**
+ * "6.4474, 3.4706", as a map app copies a place: latitude, then longitude. Empty is no pin.
+ * Rounded to 6 places (about 10 cm), more than any venue needs.
+ */
+export function pin(value: string): { lat: number | null; lng: number | null } {
+  if (!value) return { lat: null, lng: null };
+  const m = /^\s*(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)\s*$/.exec(value);
+  const lat = m ? Number(m[1]) : Number.NaN;
+  const lng = m ? Number(m[2]) : Number.NaN;
+  if (!(Math.abs(lat) <= 90 && Math.abs(lng) <= 180)) {
+    throw new InvalidForm("Map pin: latitude, then longitude, such as 6.4474, 3.4706");
+  }
+  const round = (n: number) => Math.round(n * 1e6) / 1e6;
+  return { lat: round(lat), lng: round(lng) };
 }
 
 function oneOf<T extends string>(options: readonly T[], value: string, field: string): T | null {
@@ -131,6 +152,10 @@ export function parseEditable(form: FormData): Editable {
   if (locationMode === "remote" && city) {
     throw new InvalidForm("City: a remote item has no city.");
   }
+  const { lat, lng } = pin(text(form, "pin"));
+  if (lat !== null && locationMode === "remote") {
+    throw new InvalidForm("Map pin: a remote item has no venue to pin.");
+  }
   const summary = text(form, "summary");
   if (summary.length > 280) throw new InvalidForm("Summary: at most 280 characters");
   const list = (name: string) =>
@@ -151,6 +176,8 @@ export function parseEditable(form: FormData): Editable {
     city,
     venueName: orNull(text(form, "venueName")),
     venueAddress: orNull(text(form, "venueAddress")),
+    lat,
+    lng,
     regionsTags: list("regionsTags")
       .map((s) => s.trim().toLowerCase())
       .filter(Boolean),
