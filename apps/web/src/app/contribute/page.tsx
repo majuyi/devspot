@@ -37,7 +37,12 @@ export default function Contribute() {
           <a href={`${REPO_URL}/issues/new`} className={LINK}>
             open an issue
           </a>{" "}
-          with its address and what is wrong. Wrong deadlines matter most.
+          with its address and what is wrong. Wrong deadlines matter most. To tell us about an
+          opportunity we do not list,{" "}
+          <Link href="/submit" className={LINK}>
+            send us its page
+          </Link>
+          .
         </P>
       </ProseSection>
 

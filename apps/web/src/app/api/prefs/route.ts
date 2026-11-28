@@ -1,4 +1,5 @@
 import { encodePreferences, PREFS_COOKIE } from "@devspot/schema";
+import { fromElsewhere } from "@/api/form";
 import { CITY_COOKIE, prefsFromForm, safeNext } from "@/ui/prefs";
 
 const YEAR = 365 * 24 * 60 * 60;
@@ -12,22 +13,6 @@ function cookie(name: string, value: string, maxAge: number, opts: { httpOnly: b
     ...(opts.httpOnly ? ["HttpOnly"] : []),
     ...(process.env.NODE_ENV === "production" ? ["Secure"] : []),
   ].join("; ");
-}
-
-/**
- * A post from another site is refused: it could not read anything, but it could quietly
- * change what a reader sees. Browsers send Origin with a form post; a client that sends
- * none (curl, a test) is not a browser being tricked.
- */
-function fromElsewhere(req: Request): boolean {
-  const origin = req.headers.get("origin");
-  if (!origin) return false;
-  const host = req.headers.get("x-forwarded-host") ?? req.headers.get("host");
-  try {
-    return new URL(origin).host !== host;
-  } catch {
-    return true;
-  }
 }
 
 /**

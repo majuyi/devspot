@@ -19,11 +19,18 @@ export function pageAddress(value: FormDataEntryValue | null): string | null {
 }
 
 /** /admin/new with step one's answers, which is where a refused create goes back to. */
-export function newHref(p: { org?: string; url?: string; title?: string; error?: string }): string {
+export function newHref(p: {
+  org?: string;
+  url?: string;
+  title?: string;
+  error?: string;
+  submission?: string;
+}): string {
   const q = new URLSearchParams();
   if (p.org) q.set("org", p.org);
   if (p.url) q.set("url", p.url);
   if (p.title) q.set("title", p.title);
+  if (p.submission) q.set("submission", p.submission);
   if (p.error) q.set("error", p.error);
   const s = q.toString();
   return s ? `/admin/new?${s}` : "/admin/new";
@@ -32,18 +39,21 @@ export function newHref(p: { org?: string; url?: string; title?: string; error?:
 /**
  * /admin/new (docs/01 §4): an opportunity entered by hand. Stored as the maintainer's own
  * work: discovered and extracted by hand, confidence 1, no source text, reviewed now. The
- * address must be new; step one showed anything sharing its identity key. Returns where to
- * go next.
+ * address must be new; step one showed anything sharing its identity key. Made from a
+ * submission (M4.3), the item records it and the submission is marked merged, in the same
+ * transaction. Returns where to go next.
  */
 export async function createManual(form: FormData, now: Date): Promise<string> {
   const db = adminDb();
   const orgSlug = String(form.get("org") ?? "");
   const canonicalUrl = pageAddress(form.get("canonicalUrl"));
   const intent = String(form.get("intent") ?? "");
+  const submissionId = String(form.get("submission") ?? "");
   const back = {
     org: orgSlug,
     url: String(form.get("canonicalUrl") ?? ""),
     title: String(form.get("title") ?? ""),
+    submission: submissionId,
   };
   const org = orgSlug
     ? await db.organization.findUnique({
@@ -71,7 +81,13 @@ export async function createManual(form: FormData, now: Date): Promise<string> {
     where: { canonicalUrl },
     select: { id: true },
   });
-  if (existing) return newHref({ org: org.slug, url: canonicalUrl, title: fields.title });
+  if (existing) return newHref({ ...back, url: canonicalUrl, title: fields.title });
+  const submission = submissionId
+    ? await db.submission.findUnique({ where: { id: submissionId }, select: { status: true } })
+    : null;
+  if (submissionId && submission?.status !== "new") {
+    return newHref({ ...back, submission: "", error: "That submission was already dealt with." });
+  }
 
   const status = publish ? "published" : "review";
   const dates = {
@@ -87,7 +103,8 @@ export async function createManual(form: FormData, now: Date): Promise<string> {
           organizationId: org.id,
           canonicalUrl,
           identityKey: identityKey(org.slug, { title: fields.title, ...dates }, now),
-          discoveredVia: "manual",
+          discoveredVia: submission ? "submission" : "manual",
+          ...(submission ? { submissionId } : {}),
           extractionMethod: "manual",
           confidence: 1,
           status,
@@ -107,6 +124,12 @@ export async function createManual(form: FormData, now: Date): Promise<string> {
           note: String(form.get("note") ?? "").trim() || null,
         },
       });
+      if (submission) {
+        await tx.submission.update({
+          where: { id: submissionId },
+          data: { status: "merged", reviewedAt: now },
+        });
+      }
       log("admin.action", { action: "create", id: created.id, slug: created.slug, status });
       return created.id;
     });
@@ -115,7 +138,7 @@ export async function createManual(form: FormData, now: Date): Promise<string> {
   } catch (e) {
     // Another save got there first: show what is now at that address.
     if (e instanceof Prisma.PrismaClientKnownRequestError && e.code === "P2002") {
-      return newHref({ org: org.slug, url: canonicalUrl, title: fields.title });
+      return newHref({ ...back, url: canonicalUrl, title: fields.title });
     }
     throw e;
   }
@@ -204,4 +227,24 @@ export async function splitDuplicateOf(form: FormData): Promise<string> {
   ]);
   log("admin.action", { action: "splitDuplicate", id, slug: item.slug });
   return here;
+}
+
+/** What a maintainer can say about a submission without making an item from it. */
+const TRIAGE = { reject: "rejected", duplicate: "duplicate" } as const;
+
+/**
+ * The Submissions tab's "Not an opportunity" and "Already listed" (docs/01 §4, M4.3). Only a
+ * new submission moves; one dealt with in another tab stays as it was. Returns where to go.
+ */
+export async function triageSubmission(form: FormData, now: Date): Promise<string> {
+  const id = String(form.get("id") ?? "");
+  const outcome = TRIAGE[String(form.get("outcome") ?? "") as keyof typeof TRIAGE];
+  const back = safeBack(form.get("back"));
+  if (!id || !outcome) return back;
+  const { count } = await adminDb().submission.updateMany({
+    where: { id, status: "new" },
+    data: { status: outcome, reviewedAt: now },
+  });
+  if (count) log("admin.action", { action: "triageSubmission", id, outcome });
+  return back;
 }

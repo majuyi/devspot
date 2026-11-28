@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Format: Keep a Changelo
 
 ## Unreleased
 
+- M4.3: `/submit`. A reader sends a page address, an optional note and name; it works without JavaScript, has a honeypot, a limit of 5 an hour per address (counted by a salted daily hash, never the address), and does not store a page already listed or already waiting. "Report this listing" now opens it. In `/admin`, Submissions has "Create from this", "Not an opportunity" and "Already listed". `grants.sql`: `web` may add a submission and read back only what the checks need; `admin` may update one. `canonicalizeUrl` moved to `@devspot/schema`. New secret `SUBMIT_IP_SALT` (Vercel, Production).
 - M3.5 done, M3 closed: in the live week 0 of 129 published items were corrected (gate under 20%). Eval: kind 92%, deadlines 28 of 28, no eligibility words, no false publishes.
 - M5.4: Duplo added (BambooHR, Lagos; registry 49 organisations). Its DevOps Engineer role would publish (job, on-site, Lagos, deadline not stated). Of seven more Nigerian employers checked on Ashby, BambooHR, Breezy and Workable, only Duplo had a Nigerian early-career tech role.
 - M5.4: `google-accelerator` adapter and Google for Startups (Accelerator: Africa, registry 48 organisations). The dates come from the page's calendar links; the 2026 round (closed 18 March) is stored closed, and ADR 0019 reopens it when the next round is posted. Hybrid, no country, publishes on rules when open.

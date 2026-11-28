@@ -203,8 +203,9 @@ exists.
 - [ ] **M4.2 Map view.** MapLibre GL, OpenFreeMap style, clustering, viewport list, city
   recenter, mobile sheet. Spec: `01` §3 Events, `07` §7. Check: JS budget for the map route
   under 250 KB gzipped; other routes unchanged.
-- [ ] **M4.3 Submit.** `/submit`, `POST /api/submit`, honeypot, rate limit, duplicate
-  detection, admin tab. Check: acceptance items.
+- [x] **M4.3 Submit.** `/submit`, `POST /api/submit`, honeypot, rate limit, duplicate
+  detection, admin tab. Check: acceptance items. Taken first in M4 (agreed 2026-11-28): it
+  adds Nigerian items while the map waits for 30 in-person events.
 - [ ] **M4.4 Snapshot.** `engine snapshot`, `snapshot.yml`, release assets, schema
   validation. Check: `06` §5.
 - [ ] **M4.5 API docs page.** `/api` with the OpenAPI renderer. Check: renders offline

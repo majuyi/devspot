@@ -75,6 +75,9 @@ export default async function NewOpportunity({ searchParams }: Props) {
   const title = one(sp.title);
   const error = one(sp.error);
   const confirmed = one(sp.confirm) === "1";
+  // Made from a submission (M4.3): carried through both steps, linked on save.
+  const submission = /^[a-z0-9]{1,40}$/.test(one(sp.submission)) ? one(sp.submission) : "";
+  const keep: Record<string, string> = submission ? { submission } : {};
   const orgs = await organizationOptions();
   const orgName = orgs.find((o) => o.slug === org)?.name;
   const url = pageAddress(rawUrl);
@@ -105,6 +108,11 @@ export default async function NewOpportunity({ searchParams }: Props) {
         For a manual source, or anything the engine missed. Enter only what the organisation's own
         page states.
       </p>
+      {submission ? (
+        <p className="m-0 text-[13px]">
+          From a submission: saving links the item to it and takes it off the Submissions tab.
+        </p>
+      ) : null}
       {error ? (
         <p
           role="alert"
@@ -116,6 +124,7 @@ export default async function NewOpportunity({ searchParams }: Props) {
 
       {stepTwo ? null : (
         <form action="/admin/new" method="get" className="flex flex-col gap-3.5">
+          {submission ? <input type="hidden" name="submission" value={submission} /> : null}
           <Field>
             <Label htmlFor="org">Organisation</Label>
             <select id="org" name="org" required defaultValue={org} className={INPUT}>
@@ -160,7 +169,7 @@ export default async function NewOpportunity({ searchParams }: Props) {
                 heading="This looks like an opportunity already listed: same organisation, a similar title, the same year."
               />
               <a
-                href={`/admin/new?${new URLSearchParams({ org, url: rawUrl, title, confirm: "1" }).toString()}`}
+                href={`/admin/new?${new URLSearchParams({ org, url: rawUrl, title, confirm: "1", ...keep }).toString()}`}
                 className="w-fit text-[13px] underline underline-offset-[3px]"
               >
                 This is a different opportunity. Continue.
@@ -177,11 +186,12 @@ export default async function NewOpportunity({ searchParams }: Props) {
         <form action={createOpportunity} className="flex flex-col gap-3.5">
           <input type="hidden" name="org" value={org} />
           <input type="hidden" name="canonicalUrl" value={url} />
+          {submission ? <input type="hidden" name="submission" value={submission} /> : null}
           <p className="m-0 text-[13px]">
             <span className="font-medium">{orgName}</span> ·{" "}
             <span className="text-date text-[13px] break-all">{url}</span> ·{" "}
             <a
-              href={`/admin/new?${new URLSearchParams({ org, url: rawUrl, title }).toString()}`}
+              href={`/admin/new?${new URLSearchParams({ org, url: rawUrl, title, ...keep }).toString()}`}
               className="underline underline-offset-[3px]"
             >
               Change

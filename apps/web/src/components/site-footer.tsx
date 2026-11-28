@@ -7,6 +7,7 @@ const REPO = REPO_URL;
 // "API" points at the OpenAPI document until the docs page at /api (M4.5).
 const LINKS = [
   { href: "/about", label: "About" },
+  { href: "/submit", label: "Send an opportunity" },
   { href: REPO, label: "Contribute on GitHub" },
   { href: "/status", label: "Status" },
   { href: "/api/v1/openapi.json", label: "API" },
