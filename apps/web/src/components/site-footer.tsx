@@ -10,7 +10,7 @@ const LINKS = [
   { href: "/submit", label: "Send an opportunity" },
   { href: REPO, label: "Contribute on GitHub" },
   { href: "/status", label: "Status" },
-  { href: "/api/v1/openapi.json", label: "API" },
+  { href: "/api", label: "API" },
   { href: `${REPO}/blob/main/LICENSE`, label: "Licence" },
   { href: "/calendar#subscribe", label: "Calendar feed" },
 ] as const;

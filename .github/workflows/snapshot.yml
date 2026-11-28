@@ -1,0 +1,48 @@
+name: Snapshot
+on:
+  # Weekly data release (docs/06 §5). GitHub may start it hours late; for a weekly file that
+  # does not matter. Run it by hand to publish one now.
+  schedule: [{ cron: "0 6 * * 0" }]
+  workflow_dispatch:
+concurrency: { group: snapshot, cancel-in-progress: false }
+# contents: write is what creating a release and uploading its files needs.
+permissions: { contents: write }
+defaults:
+  run: { shell: bash }
+jobs:
+  snapshot:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Read-only use of the engine role: the snapshot only selects (docs/09 §3).
+      DATABASE_URL: ${{ secrets.ENGINE_DATABASE_URL }}
+      SITE_URL: ${{ vars.SITE_URL }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with: { node-version-file: .nvmrc }
+      - run: corepack enable
+      - uses: actions/cache@v6
+        with:
+          path: ~/.local/share/pnpm/store
+          key: pnpm-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm turbo build --filter "@devspot/engine^..."
+      - run: pnpm --silent engine snapshot --out "$PWD/dist"
+      - name: Check the sums
+        run: cd dist && sha256sum -c SHA256SUMS
+      # data-YYYY-WW, the ISO week. A second run in the same week replaces that week's files.
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="data-$(date -u +%G-%V)"
+          files=(dist/opportunities.json dist/organizations.json dist/SHA256SUMS)
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "${files[@]}" --clobber
+          else
+            gh release create "$tag" "${files[@]}" \
+              --title "Data snapshot $tag" \
+              --notes "Every published and closed opportunity and every organization, as the API's DTOs (docs/06 §5). Check with: sha256sum -c SHA256SUMS" \
+              --latest=false
+          fi

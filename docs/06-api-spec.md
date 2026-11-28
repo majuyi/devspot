@@ -74,8 +74,11 @@ Internal, not part of the contract: `POST /api/revalidate` (header `x-revalidate
 
 `apps/web/src/api/openapi.ts` builds the document from the Zod DTOs and query schemas using
 `zod-openapi` (6.x, pinned) and serves it at `/api/v1/openapi.json`. A test validates it
-against the OpenAPI 3.1 schema with `@seriousme/openapi-schema-validator`. The `/api` docs page renders it with a small client-side renderer
-(Scalar or Redoc, loaded only on that page). The document is also written to
+against the OpenAPI 3.1 schema with `@seriousme/openapi-schema-validator`. The `/api` docs page (M4.5) renders the same document on the server, in the
+site's own components (`src/ui/openapi-view.ts`): every endpoint, parameter, response and
+shape, with each `$ref` a link to its shape. It needs no JavaScript and loads nothing from
+elsewhere, as every route in `01` §3 must; Scalar and Redoc, first planned here, render in the
+browser and weigh several hundred kilobytes. The document is also written to
 `docs/schema/openapi.json` by the web build (`pnpm --filter @devspot/web openapi:emit`) so it
 is versioned; a test fails when the committed copy is stale.
 
@@ -89,7 +92,12 @@ Release tagged `data-YYYY-WW`:
 - `organizations.json`: `{ version: "1", generatedAt, items: OrganizationDto[] }`.
 - `SHA256SUMS`.
 
-Consumers (bots, university pages, other projects) can use the snapshot with no API calls.
+Items are ordered by slug, so two weeks diff cleanly; organizations are the enabled ones, as
+`/api/v1/organizations` lists. Each file is checked against its schema
+(`docs/schema/snapshot.schema.json`) before it is written, and the workflow runs
+`sha256sum -c SHA256SUMS` before publishing. A second run in the same week replaces that
+week's files. Consumers (bots, university pages, other projects) can use the snapshot with
+no API calls.
 Breaking changes to a DTO bump `version` and the API path together; additive changes do not.
 
 ## 6. Versioning rules
