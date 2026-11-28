@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Format: Keep a Changelo
 
 ## Unreleased
 
+- M5.4: Duplo added (BambooHR, Lagos; registry 49 organisations). Its DevOps Engineer role would publish (job, on-site, Lagos, deadline not stated). Of seven more Nigerian employers checked on Ashby, BambooHR, Breezy and Workable, only Duplo had a Nigerian early-career tech role.
 - M5.4: `google-accelerator` adapter and Google for Startups (Accelerator: Africa, registry 48 organisations). The dates come from the page's calendar links; the 2026 round (closed 18 March) is stored closed, and ADR 0019 reopens it when the next round is posted. Hybrid, no country, publishes on rules when open.
 - ADR 0019 fix: a row whose page showed no dates between rounds (so the closed row stores none) also reopens when the next round is dated.
 - ADR 0020 accepted: the M5 gate counts at least 40 open Nigerian items published in a 30-day window, from at least 15 organisations, with every non-manual source producing in 90 days, instead of 60 organisations. M5.4 is now "Registry for Nigerian coverage"; M5.5's benchmark reports the count.
