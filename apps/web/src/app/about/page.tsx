@@ -70,9 +70,9 @@ export default function About() {
             add an organisation
           </Link>
           . The data is also available as an{" "}
-          <a href="/api/v1/openapi.json" className={LINK}>
+          <Link href="/api" className={LINK}>
             open API
-          </a>{" "}
+          </Link>{" "}
           and a{" "}
           <Link href="/calendar#subscribe" className={LINK}>
             calendar feed
