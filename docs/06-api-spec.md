@@ -89,7 +89,12 @@ Release tagged `data-YYYY-WW`:
 - `organizations.json`: `{ version: "1", generatedAt, items: OrganizationDto[] }`.
 - `SHA256SUMS`.
 
-Consumers (bots, university pages, other projects) can use the snapshot with no API calls.
+Items are ordered by slug, so two weeks diff cleanly; organizations are the enabled ones, as
+`/api/v1/organizations` lists. Each file is checked against its schema
+(`docs/schema/snapshot.schema.json`) before it is written, and the workflow runs
+`sha256sum -c SHA256SUMS` before publishing. A second run in the same week replaces that
+week's files. Consumers (bots, university pages, other projects) can use the snapshot with
+no API calls.
 Breaking changes to a DTO bump `version` and the API path together; additive changes do not.
 
 ## 6. Versioning rules

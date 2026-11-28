@@ -1,6 +1,6 @@
 /**
  * `pnpm engine <command>`. Logs are JSON lines on stdout; the human summary goes to stderr.
- * snapshot arrives in M4.4 and `--llm` with the LLM extractor in M3.
+ * `--llm` arrives with the LLM extractor.
  */
 import { parseArgs } from "node:util";
 import { dryRun } from "./dry-run.js";
@@ -22,7 +22,8 @@ const USAGE = `usage:
   pnpm engine eval                             score the rules extractor on test/eval/items.json
   pnpm engine verify [--all]                   re-check published opportunities, close finished ones
   pnpm engine reextract [--source <key>] [--dry-run]
-                                               extract and load stored items again with today's rules`;
+                                               extract and load stored items again with today's rules
+  pnpm engine snapshot --out <dir>             write the weekly data release (needs SITE_URL)`;
 
 async function main(argv: string[]): Promise<number> {
   const { positionals, values } = parseArgs({
@@ -35,6 +36,7 @@ async function main(argv: string[]): Promise<number> {
       org: { type: "string" },
       "dry-run": { type: "boolean", default: false },
       limit: { type: "string" },
+      out: { type: "string" },
     },
   });
   const [command] = positionals;
@@ -96,6 +98,24 @@ async function main(argv: string[]): Promise<number> {
     );
     for (const [label, n] of Object.entries(summary.totals)) console.error(`  ${label}: ${n}`);
     for (const m of summary.moves) console.error(`  ${m.from} → ${m.to}  ${m.title}  ${m.url}`);
+    return 0;
+  }
+  if (command === "snapshot") {
+    if (!values.out) {
+      console.error(USAGE);
+      return 2;
+    }
+    const { db } = await import("@devspot/db");
+    const { writeSnapshot } = await import("./snapshot.js");
+    const summary = await writeSnapshot(db, {
+      out: values.out,
+      site: process.env.SITE_URL ?? "",
+    });
+    await db.$disconnect();
+    log("snapshot.written", summary);
+    console.error(
+      `snapshot in ${summary.dir}: ${summary.opportunities} opportunities, ${summary.organizations} organizations`,
+    );
     return 0;
   }
   if (command === "verify") {

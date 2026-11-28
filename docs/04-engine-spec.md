@@ -375,7 +375,9 @@ The exit code is 1 only on the run a source turns `erroring`, not on every run a
 `--limit N` is items per source, cut before dedupe so nothing is stored unread. `--dry-run`
 reads the registry, needs no database and sees every item as new. A source whose adapter is
 not written yet is skipped and logged, because it would otherwise fail the job for good.
-`--llm` arrives with the LLM extractor in M3. `snapshot` arrives in M4.4. An item stored by
+`--llm` arrives with the LLM extractor. `snapshot` (M4.4, `src/snapshot.ts`) needs `SITE_URL`
+and writes the files of `06` §5 with the API's own DTO mappers, which live in `@devspot/db`
+so the two cannot drift. An item stored by
 dedupe that then fails validation or loading is logged, and waits for its page to change.
 
 `reextract` (M3.5, `src/reextract.ts`) runs extract, validate and load again over the text

@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Format: Keep a Changelo
 
 ## Unreleased
 
+- M4.4: `engine snapshot --out <dir>` and `snapshot.yml` (Sundays 06:00 UTC, or by hand) publish the weekly data release `data-YYYY-WW`: every published and closed opportunity and every enabled organization, as the API's DTOs, schema-checked, with `SHA256SUMS`. The DTO mappers moved from the web app to `@devspot/db` so the API and the snapshot share them.
 - M3.5 done, M3 closed: in the live week 0 of 129 published items were corrected (gate under 20%). Eval: kind 92%, deadlines 28 of 28, no eligibility words, no false publishes.
 - M5.4: Duplo added (BambooHR, Lagos; registry 49 organisations). Its DevOps Engineer role would publish (job, on-site, Lagos, deadline not stated). Of seven more Nigerian employers checked on Ashby, BambooHR, Breezy and Workable, only Duplo had a Nigerian early-career tech role.
 - M5.4: `google-accelerator` adapter and Google for Startups (Accelerator: Africa, registry 48 organisations). The dates come from the page's calendar links; the 2026 round (closed 18 March) is stored closed, and ADR 0019 reopens it when the next round is posted. Hybrid, no country, publishes on rules when open.
