@@ -53,3 +53,80 @@ export function placeTone(place: Next, now: Date): Exclude<Tone, "closed"> {
   const worst = tones.reduce((a, b) => (RANK[b] > RANK[a] ? b : a));
   return worst === "closed" ? "none" : worst;
 }
+
+/** A city pill on the events map: the dot it labels, and its text. */
+export type PillInput = { city: string; name: string; count: number; x: number; y: number };
+export type PlacedPill<T extends PillInput = PillInput> = T & {
+  left: number;
+  top: number;
+  width: number;
+};
+
+export const PILL_HEIGHT = 30;
+/** Where the zoom buttons sit on the map (board "Events map"): no pill goes under them. */
+export const ZOOM_BOX = { left: MAP_WIDTH - 44, top: 96, width: 44, height: 89 };
+
+/** About how wide a pill is: dot, gap, the name at 12.5px, gap, the count. */
+export function pillWidth(name: string, count: number): number {
+  return Math.ceil(9 + 6 + 6 + name.length * 6.9 + 6 + String(count).length * 7.6 + 11);
+}
+
+type Box = { left: number; top: number; width: number; height: number };
+const overlaps = (a: Box, b: Box, gap = 3) =>
+  a.left < b.left + b.width + gap &&
+  b.left < a.left + a.width + gap &&
+  a.top < b.top + b.height + gap &&
+  b.top < a.top + a.height + gap;
+
+/**
+ * Places each city's pill beside its dot (docs/07, board "Events map"): right of it, else
+ * left, else above or below (slid sideways to fit), inside the map and clear of the zoom buttons and every pill
+ * already placed. Cities come most events first, so a crowded corner keeps its biggest
+ * names; a pill with no room is returned in `overflow`, for the row under the map.
+ */
+export function placePills<T extends PillInput>(
+  pills: T[],
+): { placed: PlacedPill<T>[]; overflow: T[] } {
+  const placed: PlacedPill<T>[] = [];
+  const overflow: T[] = [];
+  const taken: Box[] = [ZOOM_BOX];
+  for (const p of pills) {
+    const width = pillWidth(p.name, p.count);
+    const mid = p.y - PILL_HEIGHT / 2;
+    // Above or below, a pill slides sideways to stay inside the map (Port Harcourt's, on the
+    // board, sits under its dot and left of it).
+    const centred = Math.min(Math.max(p.x - width / 2, 0), MAP_WIDTH - width);
+    const tries: Box[] = [
+      { left: p.x + 8, top: mid, width, height: PILL_HEIGHT },
+      { left: p.x - 8 - width, top: mid, width, height: PILL_HEIGHT },
+      { left: centred, top: p.y - 8 - PILL_HEIGHT, width, height: PILL_HEIGHT },
+      { left: centred, top: p.y + 8, width, height: PILL_HEIGHT },
+    ];
+    const fits = tries.find(
+      (b) =>
+        b.left >= 0 &&
+        b.top >= 0 &&
+        b.left + b.width <= MAP_WIDTH &&
+        b.top + b.height <= MAP_HEIGHT &&
+        !taken.some((t) => overlaps(b, t)),
+    );
+    if (!fits) {
+      overflow.push(p);
+      continue;
+    }
+    taken.push(fits);
+    placed.push({ ...p, left: Math.round(fits.left), top: Math.round(fits.top), width });
+  }
+  return { placed, overflow };
+}
+
+/** An in-person event as the events map needs it (docs/01 §3, M4.2). */
+export type MapEvent = {
+  slug: string;
+  title: string;
+  startsAt: string;
+  city: string;
+  /** The venue's pin (M4.1), when it has one. */
+  lat: number | null;
+  lng: number | null;
+};

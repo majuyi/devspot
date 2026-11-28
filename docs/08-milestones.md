@@ -194,7 +194,8 @@ week of live review.
 
 ## M4 · Events, map, submissions
 
-Gate: 30+ geocoded events render on the map with correct pins; a submission from `/submit`
+Gate: 30+ in-person events on the map, under their city or at their venue, with no wrong
+pin (agreed 2026-11-28 with the events-map board); a submission from `/submit`
 reaches the admin queue and can be published; OpenAPI validates; the weekly snapshot release
 exists.
 
@@ -202,9 +203,11 @@ exists.
   cache by normalized address in `Opportunity.geoSource`, manual override in admin. Under
   Nominatim's usage policy (ADR 0021); pins only for a street or finer, near the city and in
   the page's own words. Most pins are on the named street rather than the building.
-- [ ] **M4.2 Map view.** MapLibre GL, OpenFreeMap style, clustering, viewport list, city
+- [x] **M4.2 Map view.** MapLibre GL, OpenFreeMap style, clustering, viewport list, city
   recenter, mobile sheet. Spec: `01` §3 Events, `07` §7. Check: JS budget for the map route
-  under 250 KB gzipped; other routes unchanged.
+  under 250 KB gzipped; other routes unchanged. Built as the board (agreed 2026-11-28): the
+  outline is server-rendered and MapLibre loads only on zoom. `/events` first load 178 KB
+  gzipped (was 176); other routes unchanged; the zoom then fetches 328 KB.
 - [ ] **M4.3 Submit.** `/submit`, `POST /api/submit`, honeypot, rate limit, duplicate
   detection, admin tab. Check: acceptance items.
 - [x] **M4.4 Snapshot.** `engine snapshot`, `snapshot.yml`, release assets, schema

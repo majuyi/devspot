@@ -174,8 +174,9 @@ A deadline at 23:59 in Lagos is treated as date-only (docs/05 §1) and shows no 
 - **Browse:** kind chips and place pills as links under the header; results as grouped rows.
 - **Detail:** single column, `prose` at 68ch; key facts as a 2-column grid from 640px; the
   logo tile beside the title.
-- **Events map (M4):** map fills viewport minus header; list as a sheet on mobile and a
-  360px right panel on desktop.
+- **Events map (M4.2):** as the board: the map band on top with the list as a sheet over
+  it on mobile; from 1024px the band is a sticky card on the left and the list a column of up
+  to 560px on the right. The outline is the home map's; zooming in swaps it for tiles.
 
 ## 9. Visual references
 
