@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { LINK, P, ProsePage, ProseSection } from "@/components/prose-page";
-import { REPO_URL } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "About",
@@ -55,10 +54,11 @@ export default function About() {
       <ProseSection title="When something is wrong">
         <P>
           Each listing has a "Report this listing" link, or you can{" "}
-          <a href={`${REPO_URL}/issues/new`} className={LINK}>
-            open an issue on GitHub
-          </a>
-          . A wrong deadline is the most important thing to fix.
+          <Link href="/submit" className={LINK}>
+            send us the page
+          </Link>{" "}
+          and say what is wrong. A wrong deadline is the most important thing to fix. To tell us
+          about something we do not list, send its page the same way.
         </P>
       </ProseSection>
 

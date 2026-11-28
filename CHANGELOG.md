@@ -4,6 +4,7 @@ All notable changes to this project are documented here. Format: Keep a Changelo
 
 ## Unreleased
 
+- M4.3: `/submit`. A reader sends a page address, an optional note and name; it works without JavaScript, has a honeypot, a limit of 5 an hour per address (counted by a salted daily hash, never the address), and does not store a page already listed or already waiting. "Report this listing" now opens it. In `/admin`, Submissions has "Create from this", "Not an opportunity" and "Already listed". `grants.sql`: `web` may add a submission and read back only what the checks need; `admin` may update one. `canonicalizeUrl` moved to `@devspot/schema`. New secret `SUBMIT_IP_SALT` (Vercel, Production).
 - M4.5: `/api`, the API's documentation, rendered on the server from the OpenAPI document: how to call it, every endpoint, parameter and response, and every shape, with no JavaScript. The footer's "API" and About's "open API" now open it. `06` §4 records why it is not Scalar or Redoc: `01` §3 asks every route to render without JavaScript.
 - M4.4: `engine snapshot --out <dir>` and `snapshot.yml` (Sundays 06:00 UTC, or by hand) publish the weekly data release `data-YYYY-WW`: every published and closed opportunity and every enabled organization, as the API's DTOs, schema-checked, with `SHA256SUMS`. The DTO mappers moved from the web app to `@devspot/db` so the API and the snapshot share them.
 - M3.5 done, M3 closed: in the live week 0 of 129 published items were corrected (gate under 20%). Eval: kind 92%, deadlines 28 of 28, no eligibility words, no false publishes.

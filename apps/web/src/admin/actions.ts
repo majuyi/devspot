@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { cookies, headers } from "next/headers";
 import { RateLimiter } from "@/api/rate-limit";
 import { ADMIN_COOKIE, adminToken, newSession, SESSION_SECONDS, tokenMatches } from "./auth";
-import { createManual, markDuplicateOf, splitDuplicateOf } from "./create";
+import { createManual, markDuplicateOf, splitDuplicateOf, triageSubmission } from "./create";
 import { nextReviewId } from "./data";
 import { adminDb } from "./db";
 import {
@@ -196,6 +196,12 @@ export async function saveOpportunity(form: FormData): Promise<void> {
 export async function createOpportunity(form: FormData): Promise<void> {
   await requireAdmin();
   go(await createManual(form, new Date()));
+}
+
+/** The Submissions tab: a submission that is not an opportunity, or is already listed. */
+export async function triage(form: FormData): Promise<void> {
+  await requireAdmin();
+  go(await triageSubmission(form, new Date()));
 }
 
 export async function markDuplicate(form: FormData): Promise<void> {

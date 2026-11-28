@@ -265,6 +265,17 @@ contributors asking which source is broken.
 - Fields: URL (required), note (optional), your name or handle (optional). Honeypot field.
   Rate limit 5 per IP per hour. Writes a `Submission`. Confirmation page says what happens
   next and that we never assert eligibility.
+- Built in M4.3: a plain form posting to `/api/submit`, every answer a 303. The address is
+  stored as the engine keys it (`canonicalizeUrl`). A page already published links to its
+  listing and a page already known ("we already have it") is not stored; the same page sent
+  twice while it waits is stored once. The limit counts stored submissions by `ipHash`
+  (sha256 of the address, `SUBMIT_IP_SALT` and the day), so it holds across instances; an
+  error sends the reader back with what they typed. A filled honeypot gets the thank-you
+  page and nothing is stored. "Report this listing" opens `/submit` with the listing's
+  address and a note started. In `/admin`, the Submissions tab has "Create from this"
+  (`/admin/new` with the address; saving links the item, `discoveredVia = submission`, and
+  marks the submission `merged`), "Not an opportunity" (`rejected`) and "Already listed"
+  (`duplicate`).
 
 ### `/about`, `/api` (docs), `/contribute`
 
@@ -357,3 +368,9 @@ Specified in `docs/06-api-spec.md`. In short: `GET /api/v1/opportunities`,
 - [ ] `/admin` is inaccessible without the cookie, including `/api/admin/*`.
 - [ ] An opportunity created at `/admin/new` for a `manual` source publishes and appears on `/` and `/org/[slug]`; a second one with the same `canonicalUrl` is refused with a link to the first.
 - [ ] A published opportunity can be found from the All tab and its deadline corrected.
+- [ ] A page sent from `/submit` without JavaScript reaches the Submissions tab, and "Create
+  from this" publishes it and marks the submission `merged` (M4.3).
+- [ ] A filled honeypot stores nothing; the sixth page from one address in an hour is
+  refused with a message; a page already listed links to it and stores nothing (M4.3).
+- [ ] The `web` role can add a submission but cannot read its note or name, change it or
+  delete it (M4.3).
