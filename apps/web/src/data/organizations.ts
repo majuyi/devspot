@@ -1,13 +1,12 @@
-import { db, type Prisma } from "@devspot/db";
 import {
-  type CitySlug,
-  type OrganizationDto,
-  type OrgCategory,
-  sourceHealth,
-} from "@devspot/schema";
+  db,
+  type OrganizationRow,
+  organizationInclude,
+  toOrganizationDto as toDto,
+} from "@devspot/db";
+import type { CitySlug, OrganizationDto, OrgCategory } from "@devspot/schema";
 import { z } from "zod";
 import { decodeCursor, encodeCursor } from "./cursor";
-import { OPEN } from "./dto";
 import type { Page } from "./opportunities";
 import { siteUrl } from "./site";
 
@@ -19,37 +18,8 @@ export type OrganizationFilters = {
   cursor?: string;
 };
 
-const include = {
-  sources: {
-    orderBy: { key: "asc" },
-    include: { _count: { select: { fetchRuns: true } } },
-  },
-  _count: { select: { opportunities: { where: OPEN } } },
-} satisfies Prisma.OrganizationInclude;
-
-type OrganizationRow = Prisma.OrganizationGetPayload<{ include: typeof include }>;
-
-function toOrganizationDto(o: OrganizationRow): OrganizationDto {
-  return {
-    slug: o.slug,
-    name: o.name,
-    url: `${siteUrl()}/org/${o.slug}`,
-    category: o.category,
-    homepageUrl: o.homepageUrl,
-    description: o.description,
-    country: o.country,
-    city: o.city,
-    logoUrl: o.logoUrl,
-    openCount: o._count.opportunities,
-    sources: o.sources.map((s) => ({
-      key: s.key,
-      kind: s.kind,
-      url: s.url,
-      health: sourceHealth({ ...s, enabled: s.enabled && o.enabled }, s._count.fetchRuns),
-      lastOkAt: s.lastOkAt?.toISOString() ?? null,
-    })),
-  };
-}
+const include = organizationInclude;
+const toOrganizationDto = (o: OrganizationRow): OrganizationDto => toDto(o, siteUrl());
 
 const SlugCursor = z.object({ slug: z.string().min(1) });
 

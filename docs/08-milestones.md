@@ -205,8 +205,9 @@ exists.
   under 250 KB gzipped; other routes unchanged.
 - [ ] **M4.3 Submit.** `/submit`, `POST /api/submit`, honeypot, rate limit, duplicate
   detection, admin tab. Check: acceptance items.
-- [ ] **M4.4 Snapshot.** `engine snapshot`, `snapshot.yml`, release assets, schema
-  validation. Check: `06` §5.
+- [x] **M4.4 Snapshot.** `engine snapshot`, `snapshot.yml`, release assets, schema
+  validation. Check: `06` §5. The first release appears on the first Sunday run, or a
+  manual run of `snapshot.yml`, after merge.
 - [ ] **M4.5 API docs page.** `/api` with the OpenAPI renderer. Check: renders offline
   from `docs/schema/openapi.json`.
 

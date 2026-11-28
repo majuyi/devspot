@@ -199,6 +199,7 @@ describe("invariant 4: the engine writes Opportunity only through the loader", (
       "raw-items.ts",
       "reextract.ts",
       "run.ts",
+      "snapshot.ts",
       "verify.ts",
     ]);
   });
