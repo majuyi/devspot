@@ -1,0 +1,22 @@
+slug: duplo
+name: Duplo
+category: employer
+homepageUrl: https://www.tryduplo.com
+description: >
+  Lagos business payments company (invoicing, collections, payouts and treasury). Hires
+  engineers and product people in Lagos.
+country: NG
+city: lagos
+sources:
+  - name: careers
+    kind: api
+    url: https://duplo.bamboohr.com/careers/list
+    adapter: bamboohr
+    cadence: rolling
+    filter:
+      titles: [engineer, developer, programmer, software, data scientist, data analyst,
+        data engineer, analytics, machine learning, ai, designer, ux, ui, product, devops,
+        sre, qa, cloud, mobile, android, ios, frontend, backend, full stack, fullstack]
+    notes: >
+      BambooHR public job list (JSON), linked from tryduplo.com/careers. Every role is in
+      Lagos. Verified 2026-11-28 (7 roles, one early-career tech role: DevOps Engineer).
