@@ -1,7 +1,6 @@
 import { findCity, type OpportunityDto } from "@devspot/schema";
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { REPO_URL } from "@/data/site";
 import { browseHref } from "@/ui/browse";
 import { actionLabel, closedLine, deadlineView } from "@/ui/deadline";
 import { jsonLdScript, opportunityJsonLd } from "@/ui/jsonld";
@@ -41,7 +40,7 @@ export function Opportunity({
   const dated = target(o) !== null;
   const cityName = o.city ? (findCity(o.city)?.name ?? o.city) : null;
   const share = `https://wa.me/?text=${encodeURIComponent(`${o.title} · ${o.organization.name}\n${o.url}`)}`;
-  const report = `${REPO_URL}/issues/new?title=${encodeURIComponent(`Listing: ${o.title}`)}&body=${encodeURIComponent(`${o.url}\n\nWhat is wrong with this listing?\n`)}`;
+  const report = `/submit?${new URLSearchParams({ url: o.url, note: "What is wrong with this listing: " }).toString()}`;
 
   return (
     <main className="mx-auto max-w-content px-4 pb-10 md:px-6 lg:grid lg:grid-cols-[minmax(0,1fr)_360px] lg:grid-rows-[auto_1fr] lg:gap-x-14">
@@ -232,8 +231,6 @@ export function Opportunity({
         <div className="pt-5">
           <a
             href={report}
-            target="_blank"
-            rel="noopener"
             className="flex min-h-target w-fit items-center text-[13px] text-muted underline underline-offset-[3px]"
           >
             Something wrong? Report this listing

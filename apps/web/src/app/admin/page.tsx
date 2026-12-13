@@ -1,4 +1,5 @@
 import { OpportunityKind } from "@devspot/schema";
+import { triage } from "@/admin/actions";
 import {
   listDuplicateGroups,
   listQueue,
@@ -340,16 +341,43 @@ export default async function Queue({ searchParams }: Props) {
                 >
                   {s.url}
                 </a>
-                {s.note ? <span>{s.note}</span> : null}
+                {s.note ? <span className="whitespace-pre-line">{s.note}</span> : null}
                 <span className="text-muted">
                   {s.channel} · {ago(s.receivedAt.toISOString(), now)}
+                  {s.senderHint ? ` · from "${s.senderHint}"` : null}
                 </span>
+                <div className="flex flex-wrap items-center gap-2 pt-1">
+                  <a
+                    href={`/admin/new?${new URLSearchParams({ url: s.url, submission: s.id }).toString()}`}
+                    className={`${buttonClass("primary")} h-9 text-[13px]`}
+                  >
+                    Create from this
+                  </a>
+                  {(
+                    [
+                      ["reject", "Not an opportunity"],
+                      ["duplicate", "Already listed"],
+                    ] as const
+                  ).map(([outcome, label]) => (
+                    <form key={outcome} action={triage}>
+                      <input type="hidden" name="id" value={s.id} />
+                      <input type="hidden" name="outcome" value={outcome} />
+                      <input type="hidden" name="back" value={here} />
+                      <button
+                        type="submit"
+                        className={`${buttonClass("secondary")} h-9 text-[13px]`}
+                      >
+                        {label}
+                      </button>
+                    </form>
+                  ))}
+                </div>
               </li>
             ))}
           </ul>
         ) : (
           <p className="text-body m-0 text-muted">
-            No new submissions. The public form arrives with /submit.
+            No new submissions. Pages sent through /submit wait here.
           </p>
         )
       ) : null}

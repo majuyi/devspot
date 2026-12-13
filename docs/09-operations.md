@@ -14,6 +14,7 @@
 | `ADMIN_TOKEN` | Vercel | 32+ random bytes, base64. Shorter than 32 characters and `/admin` stays off |
 | `ADMIN_DATABASE_URL` | Vercel | Transaction pooler URL for the `admin` role (see 3), same ending as `DATABASE_URL`. `/admin` will not run in production without it |
 | `REVALIDATE_SECRET` | Vercel, GitHub | 32+ random bytes |
+| `SUBMIT_IP_SALT` | Vercel | 32+ random bytes. Salts the hash `/submit` counts addresses by; without it `/api/submit` answers 503 in production |
 | `NEXT_PUBLIC_SITE_URL` | Vercel | `https://<domain>`; until M5 it can be unset, and the app uses the Vercel production URL |
 | `SITE_URL` | GitHub variable | The production origin, for the engine's call to `/api/revalidate` |
 | `ANTHROPIC_API_KEY` | GitHub | optional until M3 |
@@ -58,15 +59,18 @@ key edit the data. They keep only `select` on `usage_meters`, for the keepalive.
 advisor reports "RLS disabled" on these tables; with no grants, that is expected.
 
 The web app connects as a second restricted role, `web`, created the same way. It reads
-`organizations`, `sources`, `fetch_runs` and `opportunities` and writes nothing; `/admin`
-(M2.10) and `/submit` (M4.3) add their writes to `grants.sql` when they arrive. Every block
+`organizations`, `sources`, `fetch_runs` and `opportunities`. Its one write is `/submit`'s
+(M4.3): it may insert a submission and read back only `id`, `url`, `ipHash`, `receivedAt` and
+`status`, never the note or the sender's name, and it cannot update or delete one. On a
+preview, `/submit` answers 503 because `SUBMIT_IP_SALT` is Production only. Every block
 in `grants.sql` is guarded by its role existing, so the file runs anywhere. The web tests
 apply it to their own database and run the whole data layer as `web`: a query on a table
 without a grant fails CI, not production.
 
 `/admin` connects as a third restricted role, `admin`, created the same way, through its own
 `ADMIN_DATABASE_URL` (ADR 0016). It reads what a reviewer needs, inserts and updates
-`opportunities`, and appends to `opportunity_events`; it deletes nothing. The admin tests
+`opportunities`, updates `submissions` (M4.3: merged, rejected or a duplicate), and appends
+to `opportunity_events`; it deletes nothing. The admin tests
 run every action as `admin` and check that it cannot delete, and that `web` cannot read the
 history.
 
@@ -84,8 +88,8 @@ ends `?uselibpqcompat=true&sslmode=require`: encrypted, certificate not verified
    and build commands and the function region (`lhr1`, beside the database in London) live
    in `apps/web/vercel.json`.
 2. Environment variables, from the table above. `DATABASE_URL` (the read-only `web` role) is
-   set for Production and Preview. `ADMIN_DATABASE_URL`, `ADMIN_TOKEN` and
-   `REVALIDATE_SECRET` are set for Production only, so a preview built from an unmerged PR
+   set for Production and Preview. `ADMIN_DATABASE_URL`, `ADMIN_TOKEN`,
+   `REVALIDATE_SECRET` and `SUBMIT_IP_SALT` are set for Production only, so a preview built from an unmerged PR
    never has write access to the database (agreed 2026-11-19). On previews `/admin` stays
    off.
 3. How it was set up: one script on the maintainer's machine read the passwords from the

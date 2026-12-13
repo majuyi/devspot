@@ -20,13 +20,16 @@ end
 $$;
 
 -- The web role (created once by hand, docs/09 §3) reads what the public pages and API show.
--- /admin (M2.10) and /submit (M4.3) add their writes here.
+-- /submit (M4.3) adds a submission and reads back only what the duplicate and rate checks
+-- need: never the note or the sender's name, and it can change or delete nothing.
 do $$
 begin
   if exists (select 1 from pg_roles where rolname = 'web') then
     execute format('grant connect on database %I to web', current_database());
     grant usage on schema public to web;
     grant select on organizations, sources, fetch_runs, opportunities to web;
+    grant insert on submissions to web;
+    grant select (id, url, "ipHash", "receivedAt", status) on submissions to web;
   end if;
 end
 $$;
@@ -43,6 +46,8 @@ begin
     grant select on organizations, sources, fetch_runs, raw_items, opportunities,
       submissions, opportunity_events to admin;
     grant insert, update on opportunities to admin;
+    -- Triage of what /submit received: merged into an item, rejected or a duplicate.
+    grant update on submissions to admin;
     grant insert on opportunity_events to admin;
   end if;
 end
