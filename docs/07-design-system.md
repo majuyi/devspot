@@ -130,7 +130,7 @@ The kind-to-family map and the display words live in one module under
 | **KindTag** | 11px word on the family's tint, `radius-tag` | per family, closed (grey) |
 | **KindChip** | 40px filter link, tinted like the tag, `radius-chip`; "All" selected is `fg` ground with `bg` text | idle, selected |
 | **PlacePill** | 44px link, `surface` ground, urgency dot, name, mono count, `radius-pill`; "Remote" is a place | idle, selected (`fg` ground, `bg` text) |
-| **NigeriaMap** | static server-rendered SVG: outline on `sea`, `land` fill, `land-line` stroke, one dot per city sized by open count and coloured by the most urgent item there | — |
+| **NigeriaMap** | static server-rendered SVG: Natural Earth's 1:50m border in Web Mercator (the tiles' projection, so a dot sits where the tile map puts it) on `sea`, `land` fill, `land-line` stroke, one dot per city sized by open count and coloured by the most urgent item there | — |
 | **CitySelector** | pill showing the current city; links to a city list (works without JS), enhanced to a sheet | none set, set |
 | **DeadlineMoved** | old date struck through in `faint` above the new one | shown for 14 days after the organisation moves a deadline (`previousDeadlineAt`, `deadlineChangedAt`), on rows and the opportunity page |
 | **RequirementsBlock** | heading "Requirements", "As stated by <org>", `prose` text with `white-space: pre-line`, then "devspot does not check who can apply…"; no border | present, absent ("The source does not list requirements.") |

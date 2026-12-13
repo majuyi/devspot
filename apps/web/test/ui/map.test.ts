@@ -4,6 +4,7 @@ import {
   dotRadius,
   MAP_HEIGHT,
   MAP_WIDTH,
+  NIGERIA_OUTLINE,
   PILL_HEIGHT,
   pillWidth,
   placePills,
@@ -16,21 +17,23 @@ const NOW = new Date("2026-11-04T12:00:00Z");
 const inHours = (h: number) => new Date(NOW.getTime() + h * 3_600_000).toISOString();
 
 describe("map projection", () => {
-  it("puts the board's cities where the board drew them", () => {
-    const at = (slug: string) => {
-      const c = CITIES.find((x) => x.slug === slug);
-      if (!c) throw new Error(slug);
-      return project(c.lat, c.lng);
+  it("puts every city in the list inside Nigeria's border", () => {
+    const ring = [...NIGERIA_OUTLINE.matchAll(/(-?[\d.]+) (-?[\d.]+)/g)].map((m) => [
+      Number(m[1]),
+      Number(m[2]),
+    ]);
+    // Ray casting: a point is inside when a ray from it crosses the border an odd number of times.
+    const inside = ({ x, y }: { x: number; y: number }) => {
+      let odd = false;
+      for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+        const [xi, yi] = ring[i] as [number, number];
+        const [xj, yj] = ring[j] as [number, number];
+        if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) odd = !odd;
+      }
+      return odd;
     };
-    // Board D's dots: Lagos (23.3, 200.5), Ilorin (53.7, 149), Kano (156.9, 58).
-    for (const [slug, x, y] of [
-      ["lagos", 23.3, 200.5],
-      ["ilorin", 53.7, 149],
-      ["kano", 156.9, 58],
-    ] as const) {
-      expect(Math.abs(at(slug).x - x)).toBeLessThan(2.5);
-      expect(Math.abs(at(slug).y - y)).toBeLessThan(2.5);
-    }
+    expect(ring.length).toBeGreaterThan(100);
+    for (const c of CITIES) expect(inside(project(c.lat, c.lng)), c.slug).toBe(true);
   });
 
   it("keeps every city in the list inside the picture, north above south", () => {

@@ -179,8 +179,8 @@ describe.skipIf(!hasDb)("pages, as a reader without JavaScript receives them", (
         fill: c.getAttribute("class")?.match(/fill-\w+/)?.[0],
       }));
       expect(dots).toEqual([
-        { city: "ibadan", cx: "37.6", cy: "177.5", r: "15.2", fill: "fill-amber" },
-        { city: "lagos", cx: "22.7", cy: "199.4", r: "15.2", fill: "fill-amber" },
+        { city: "ibadan", cx: "38.5", cy: "176.6", r: "15.2", fill: "fill-amber" },
+        { city: "lagos", cx: "23.9", cy: "198.7", r: "15.2", fill: "fill-amber" },
       ]);
       expect(el.querySelector("script")).toBeNull();
       expect(link(section(el, "near-you"), "Change city")).toBe("#places");
