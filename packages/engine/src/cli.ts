@@ -23,7 +23,8 @@ const USAGE = `usage:
   pnpm engine verify [--all]                   re-check published opportunities, close finished ones
   pnpm engine reextract [--source <key>] [--dry-run]
                                                extract and load stored items again with today's rules
-  pnpm engine snapshot --out <dir>             write the weekly data release (needs SITE_URL)`;
+  pnpm engine snapshot --out <dir>             write the weekly data release (needs SITE_URL)
+  pnpm engine geocode [--org <slug>]           pin in-person venues with Nominatim (ADR 0021)`;
 
 async function main(argv: string[]): Promise<number> {
   const { positionals, values } = parseArgs({
@@ -98,6 +99,17 @@ async function main(argv: string[]): Promise<number> {
     );
     for (const [label, n] of Object.entries(summary.totals)) console.error(`  ${label}: ${n}`);
     for (const m of summary.moves) console.error(`  ${m.from} → ${m.to}  ${m.title}  ${m.url}`);
+    return 0;
+  }
+  if (command === "geocode") {
+    const { db } = await import("@devspot/db");
+    const { geocode } = await import("./geocode.js");
+    const summary = await geocode(db, new HttpClient(), values.org ? { org: values.org } : {});
+    await db.$disconnect();
+    log("geocode.finished", summary);
+    console.error(
+      `geocode: ${summary.checked} venues, ${summary.placed} placed, ${summary.unfound} not found, ${summary.reused} from an earlier answer`,
+    );
     return 0;
   }
   if (command === "snapshot") {

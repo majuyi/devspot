@@ -74,6 +74,15 @@ export type HttpClientOptions = {
 
 export type HttpExchange = HttpResponse & { method: "GET" };
 
+/**
+ * APIs called under their own published usage policy, not robots.txt (ADR 0021): their
+ * robots.txt keeps crawlers off result pages, and the policy is what lets programs in. Each
+ * one's terms are kept where it is called. Every other host's robots.txt is obeyed.
+ */
+export const USAGE_POLICY_ORIGINS: ReadonlySet<string> = new Set([
+  "https://nominatim.openstreetmap.org",
+]);
+
 type RobotsRules = { fetchedAt: number; allows: (url: string) => boolean; crawlDelayMs: number };
 
 /**
@@ -137,7 +146,9 @@ export class HttpClient {
   }
 
   private async assertAllowed(url: string): Promise<void> {
-    const rules = await this.rulesFor(new URL(url).origin);
+    const { origin } = new URL(url);
+    if (USAGE_POLICY_ORIGINS.has(origin)) return;
+    const rules = await this.rulesFor(origin);
     if (!rules.allows(url)) throw new RobotsDisallowed(url);
   }
 

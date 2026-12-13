@@ -198,8 +198,10 @@ Gate: 30+ geocoded events render on the map with correct pins; a submission from
 reaches the admin queue and can be published; OpenAPI validates; the weekly snapshot release
 exists.
 
-- [ ] **M4.1 Geocoding.** `engine geocode`: Nominatim with a 1 request per second limit,
-  cache by normalized address in `Opportunity.geoSource`, manual override in admin.
+- [x] **M4.1 Geocoding.** `engine geocode`: Nominatim with a 1 request per second limit,
+  cache by normalized address in `Opportunity.geoSource`, manual override in admin. Under
+  Nominatim's usage policy (ADR 0021); pins only for a street or finer, near the city and in
+  the page's own words. Most pins are on the named street rather than the building.
 - [ ] **M4.2 Map view.** MapLibre GL, OpenFreeMap style, clustering, viewport list, city
   recenter, mobile sheet. Spec: `01` §3 Events, `07` §7. Check: JS budget for the map route
   under 250 KB gzipped; other routes unchanged.

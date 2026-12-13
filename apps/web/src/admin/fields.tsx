@@ -256,6 +256,21 @@ export function OpportunityFields({
             className={INPUT}
           />
         </Field>
+        <Field>
+          <Label htmlFor="pin">Map pin: latitude, longitude</Label>
+          <input
+            id="pin"
+            name="pin"
+            inputMode="decimal"
+            placeholder="6.4474, 3.4706"
+            defaultValue={v.lat !== null && v.lng !== null ? `${v.lat}, ${v.lng}` : ""}
+            aria-describedby="pin-hint"
+            className={INPUT}
+          />
+          <span id="pin-hint" className="text-[12px] text-faint">
+            The venue itself, never the city's centre. Leave empty when the page names no venue.
+          </span>
+        </Field>
       </div>
       <Field>
         <Label htmlFor="applyUrl">Apply link, if different from the page above</Label>

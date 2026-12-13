@@ -150,7 +150,9 @@ pipeline is visible to readers, not just to the maintainer.
 - **API** is read-only, CORS `*`, rate-limited per IP at 60 requests a minute via an in-memory
   token bucket per instance (good enough on Hobby; Upstash is the upgrade path).
 - **Scrapers** identify themselves with a `User-Agent` naming the project and a contact URL,
-  respect `robots.txt`, and never exceed one request per second per host.
+  respect `robots.txt`, and never exceed one request per second per host. An API we call
+  under its own published usage policy, named in code, follows that policy instead
+  (ADR 0021: Nominatim, for geocoding).
 
 ## 8. Anti-goals, restated for the executor
 

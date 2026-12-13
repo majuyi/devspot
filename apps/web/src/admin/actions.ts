@@ -144,6 +144,8 @@ export async function saveOpportunity(form: FormData): Promise<void> {
       // A maintainer's edit makes the row theirs, however it was first extracted.
       ...(edited ? { extractionMethod: "manual" } : {}),
       ...(acknowledged ? { sourceDeadlineAt: null } : {}),
+      // A pin entered or moved here is the maintainer's; one cleared is gone (M4.1).
+      ...(changes.lat || changes.lng ? { geoSource: after.lat === null ? null : "manual" } : {}),
       ...(publishing
         ? {
             reviewedAt: now,

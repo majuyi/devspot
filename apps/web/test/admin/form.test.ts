@@ -6,6 +6,7 @@ import {
   lagosInputs,
   lagosInstant,
   parseEditable,
+  pin,
   publishBlockers,
   safeBack,
 } from "@/admin/form";
@@ -90,11 +91,23 @@ describe("the review form", () => {
       city: "lagos",
       venueName: "HQ",
       venueAddress: null,
+      lat: null,
+      lng: null,
       regionsTags: ["nigeria", "west-africa"],
       // Verbatim inside: only the form's outer whitespace and CRLF go.
       requirementsText: "Line one.\n- Must hold a 2:1",
       tags: ["ml", "women-in-tech"],
     });
+  });
+
+  it("a map pin is latitude then longitude, as a map app copies it (M4.1)", () => {
+    expect(parseEditable(form({ ...BASE, pin: " 6.4474, 3.4706 " }))).toMatchObject({
+      lat: 6.4474,
+      lng: 3.4706,
+    });
+    expect(pin("9.0765 7.3986")).toEqual({ lat: 9.0765, lng: 7.3986 });
+    expect(pin("6.44741234567,3.4")).toEqual({ lat: 6.447412, lng: 3.4 });
+    expect(pin("")).toEqual({ lat: null, lng: null });
   });
 
   it("empty fields are null, never empty strings or guesses", () => {
@@ -127,6 +140,9 @@ describe("the review form", () => {
     [{ ...BASE, applyUrl: "javascript:alert(1)" }, /Apply link: not a web address/],
     [{ ...BASE, locationMode: "remote", city: "lagos" }, /remote item has no city/],
     [{ ...BASE, summary: "x".repeat(281) }, /at most 280/],
+    [{ ...BASE, pin: "Lagos" }, /Map pin: latitude, then longitude/],
+    [{ ...BASE, pin: "95, 3.4" }, /Map pin/],
+    [{ ...BASE, locationMode: "remote", pin: "6.4474, 3.4706" }, /remote item has no venue/],
   ])("%o is refused", (fields, message) => {
     expect(() => parseEditable(form(fields))).toThrow(message);
     expect(() => parseEditable(form(fields))).toThrow(InvalidForm);

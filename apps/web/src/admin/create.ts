@@ -105,6 +105,7 @@ export async function createManual(form: FormData, now: Date): Promise<string> {
           identityKey: identityKey(org.slug, { title: fields.title, ...dates }, now),
           discoveredVia: submission ? "submission" : "manual",
           ...(submission ? { submissionId } : {}),
+          ...(fields.lat !== null ? { geoSource: "manual" } : {}),
           extractionMethod: "manual",
           confidence: 1,
           status,

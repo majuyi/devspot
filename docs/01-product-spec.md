@@ -192,7 +192,8 @@ column on the right.
   browse, with the countdown to `startsAt` ("Starts Fri"). Place pills filter by city (a
   city keeps nationwide and online events); `tags` works in the URL. "Next page" links, as
   on browse. Rendered per request.
-- Map view (M4): MapLibre GL, OpenFreeMap tiles, one pin per geocoded event, clustered; a
+- Map view (M4): MapLibre GL, OpenFreeMap tiles (credited "© OpenStreetMap contributors",
+  which also covers the Nominatim pins, ADR 0021), one pin per geocoded event, clustered; a
   side panel lists events in the current viewport; selecting a pin opens a panel with a
   countdown and a link. City selector recenters. Non-geocoded events show in the list with a
   "no map location" note.
@@ -317,7 +318,10 @@ every endpoint and every shape, linking the raw document and the weekly snapshot
   or a warning that none were found (`05` §3). The organization and canonical URL are
   fixed. Dates are entered as the source states them, in Lagos time, with the time left empty
   unless the source gives one; a date is accepted only with a `fixed` or `multiRound`
-  deadline. Actions: Publish, Publish and next (opens the next item in review), Save
+  deadline. A venue's map pin is entered as "latitude, longitude", as a map app copies a
+  place, and never for a remote item; one entered or moved there is the maintainer's
+  (`geoSource = manual`), which the engine never replaces, and clearing it removes the pin
+  (M4.1). Actions: Publish, Publish and next (opens the next item in review), Save
   without publishing, Reject (with a reason: not an opportunity, or something else with a
   note), Merge or Split for an item the engine flagged as a copy (`05` §4), and Mark duplicate
   of: a search by title or

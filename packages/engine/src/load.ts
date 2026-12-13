@@ -165,6 +165,7 @@ export async function load(
           where: { id: existing.id },
           data: {
             ...mutable,
+            ...staleGeo(existing, mutable),
             status,
             statusReason: null,
             closedAt: null,
@@ -203,6 +204,7 @@ export async function load(
       where: { id: existing.id },
       data: {
         ...mutable,
+        ...staleGeo(existing, mutable),
         status,
         publishedAt: status === "published" ? (existing.publishedAt ?? now) : existing.publishedAt,
         ...(movable && status === "closed" ? closing : {}),
@@ -342,6 +344,50 @@ export async function closeRemoved(
     ]);
   }
   return { closed: gone.length, reopened: back.length };
+}
+
+/** A venue's pin as `engine geocode` found it (ADR 0021): placed, or looked up and not found. */
+export type GeoResult = {
+  lat: number | null;
+  lng: number | null;
+  geoSource: "nominatim" | "unfound";
+};
+
+/**
+ * `engine geocode`'s write (M4.1). Only a row still without an answer takes one: a pin a
+ * maintainer set in the meantime is never replaced. Returns whether the row took it.
+ */
+export async function applyGeocode(
+  db: PrismaClient,
+  id: string,
+  result: GeoResult,
+): Promise<boolean> {
+  const { count } = await db.opportunity.updateMany({
+    where: { id, geoSource: null },
+    data: result,
+  });
+  return count > 0;
+}
+
+/**
+ * The engine's own geocoding answer is for one venue: when the page names another, it is
+ * cleared so `engine geocode` asks again. A maintainer's pin stays.
+ */
+function staleGeo(
+  existing: {
+    geoSource: string | null;
+    venueName: string | null;
+    venueAddress: string | null;
+    city: string | null;
+  },
+  next: { venueName: string | null; venueAddress: string | null; city: string | null },
+) {
+  const engines = existing.geoSource === "nominatim" || existing.geoSource === "unfound";
+  const moved =
+    existing.venueName !== next.venueName ||
+    existing.venueAddress !== next.venueAddress ||
+    existing.city !== next.city;
+  return engines && moved ? { lat: null, lng: null, geoSource: null } : {};
 }
 
 /** Stage 6's writes, here so the loader stays the only writer of `Opportunity`. */
