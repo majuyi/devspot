@@ -17,6 +17,10 @@ const NIGERIA: [number, number, number, number] = [2.6, 4.2, 14.7, 13.9];
 
 type Point = { type: "Point"; coordinates: [number, number] };
 
+// MapLibre finds its worker beside its own module, which bundling moves; the bundler emits
+// the worker file as an asset instead, and this is its address.
+maplibregl.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).href);
+
 const token = (name: string) =>
   getComputedStyle(document.documentElement).getPropertyValue(name).trim();
 
