@@ -64,6 +64,8 @@ export type VerifySummary = {
   verified: number;
   closed: number;
   unreachable: number;
+  /** Rows waiting in review that their date closed (invariant 7), with no request. */
+  closedInReview: number;
 };
 
 /** `engine verify`: one item's failure never stops the pass. */
@@ -82,11 +84,42 @@ export async function verifyPublished(
       ...(organizationId ? { organizationId } : {}),
     },
   });
-  const summary: VerifySummary = { checked: rows.length, verified: 0, closed: 0, unreachable: 0 };
+  const summary: VerifySummary = {
+    checked: rows.length,
+    verified: 0,
+    closed: 0,
+    unreachable: 0,
+    closedInReview: 0,
+  };
   for (const row of rows) {
     const result = await verify(row, http, now);
     await applyVerification(db, row.id, result, now);
     summary[result.outcome]++;
+  }
+  // Invariant 7 holds for a row waiting in review too, so the queue holds only live items.
+  // Its dates alone close it: an unreviewed page is not fetched.
+  const dayAgo = new Date(now.getTime() - DAY);
+  const waiting = await db.opportunity.findMany({
+    where: {
+      status: "review",
+      OR: [
+        { deadlineAt: { lt: dayAgo } },
+        { startsAt: { lt: dayAgo } },
+        { endsAt: { lt: dayAgo } },
+      ],
+      ...(organizationId ? { organizationId } : {}),
+    },
+  });
+  for (const row of waiting) {
+    if (!isOver(row, now)) continue;
+    await applyVerification(
+      db,
+      row.id,
+      { outcome: "closed", reason: "date-passed" },
+      now,
+      "review",
+    );
+    summary.closedInReview++;
   }
   return summary;
 }

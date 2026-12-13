@@ -326,7 +326,9 @@ Built in M1.9: `src/verify.ts`, writing through `applyVerification` in `src/load
 is over at `endsAt`, else `startsAt`, else `deadlineAt`, so a one-day meetup closes; anything
 else at `deadlineAt`, else `endsAt`. Reviewed rows close too: a past date is not the machine's
 opinion. Any other non-2xx, a network failure or a `robots.txt` refusal changes nothing and is
-counted as unreachable. Closing records the reason in `statusReason`.
+counted as unreachable. Closing records the reason in `statusReason`. Rows waiting in review
+close on the same rule, from their dates alone and with no request, so the review queue holds
+only items that are still live (counted as `closedInReview`).
 
 ### Stage 7 · Health
 
