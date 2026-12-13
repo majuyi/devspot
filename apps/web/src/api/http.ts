@@ -1,6 +1,7 @@
 import { ApiError } from "@devspot/schema";
 import type { z } from "zod";
 import { InvalidCursor } from "../data/cursor";
+import { clientIp } from "./form";
 import { RATE_LIMIT, RateLimiter } from "./rate-limit";
 
 type ErrorCode = z.infer<typeof ApiError>["error"]["code"];
@@ -16,11 +17,6 @@ const CACHE = "public, s-maxage=900, stale-while-revalidate=3600";
 export const API_CACHE_TAG = "api-v1";
 
 export const limiter = new RateLimiter();
-
-function clientIp(req: Request): string {
-  const forwarded = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
-  return forwarded || req.headers.get("x-real-ip") || "unknown";
-}
 
 export function apiError(
   code: ErrorCode,

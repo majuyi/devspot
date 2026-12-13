@@ -218,6 +218,78 @@ describe.skipIf(!hasDb || !adminUrl)("/admin/new and Mark duplicate of, as the a
     });
   });
 
+  describe("M4.3: submissions", () => {
+    const sent = (url = "https://paystack.com/careers/backend-intern?utm_source=x") =>
+      su.submission.create({
+        data: { url, channel: "web", note: "Saw it on WhatsApp", senderHint: "@ada" },
+      });
+
+    it("Create from this publishes the item, links it and marks the submission merged", async () => {
+      const s = await sent();
+      const to = await create.createManual(
+        form({ ...PAYSTACK, submission: s.id, intent: "publish" }),
+        NOW,
+      );
+      expect(to).toMatch(/^\/admin\/o\/.+saved=1$/);
+      const row = await su.opportunity.findUniqueOrThrow({
+        where: { canonicalUrl: PAYSTACK.canonicalUrl },
+      });
+      expect(row).toMatchObject({
+        status: "published",
+        submissionId: s.id,
+        discoveredVia: "submission",
+      });
+      expect(await su.submission.findUniqueOrThrow({ where: { id: s.id } })).toMatchObject({
+        status: "merged",
+        reviewedAt: NOW,
+      });
+      expect(await data.listSubmissions()).toEqual([]);
+    });
+
+    it("a submission already dealt with is not linked twice", async () => {
+      const s = await sent();
+      await su.submission.update({ where: { id: s.id }, data: { status: "rejected" } });
+      const to = await create.createManual(
+        form({ ...PAYSTACK, submission: s.id, intent: "publish" }),
+        NOW,
+      );
+      expect(new URL(to, "https://x").searchParams.get("error")).toBe(
+        "That submission was already dealt with.",
+      );
+      expect(await su.opportunity.count({ where: { submissionId: s.id } })).toBe(0);
+    });
+
+    it("Not an opportunity and Already listed take it off the tab; nothing else moves", async () => {
+      const a = await sent("https://a.example");
+      const b = await sent("https://b.example");
+      const back = "/admin?tab=submissions";
+      expect(await create.triageSubmission(form({ id: a.id, outcome: "reject", back }), NOW)).toBe(
+        back,
+      );
+      await create.triageSubmission(form({ id: b.id, outcome: "duplicate", back }), NOW);
+      // Once dealt with, a second click changes nothing; an unknown outcome is ignored.
+      await create.triageSubmission(form({ id: a.id, outcome: "duplicate", back }), NOW);
+      const c = await sent("https://c.example");
+      await create.triageSubmission(form({ id: c.id, outcome: "merged", back }), NOW);
+      const status = async (id: string) =>
+        (await su.submission.findUniqueOrThrow({ where: { id } })).status;
+      expect([await status(a.id), await status(b.id), await status(c.id)]).toEqual([
+        "rejected",
+        "duplicate",
+        "new",
+      ]);
+      expect((await data.listSubmissions()).map((s) => s.url)).toEqual(["https://c.example"]);
+    });
+
+    it("the admin role cannot delete a submission", async () => {
+      const { createClient } = await import("@devspot/db");
+      const admin = createClient(adminUrl ?? "");
+      await sent();
+      await expect(admin.submission.deleteMany({})).rejects.toThrow(/permission denied/);
+      await admin.$disconnect();
+    });
+  });
+
   describe("duplicates", () => {
     it("the tab groups live rows sharing an identity key, leaving out rejected ones and singles", async () => {
       const groups = await data.listDuplicateGroups();

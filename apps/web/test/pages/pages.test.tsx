@@ -347,8 +347,8 @@ describe.skipIf(!hasDb)("pages, as a reader without JavaScript receives them", (
         "RequirementsAs stated by AcmeThe source does not list requirements.",
       );
       expect(text(el)).toContain("devspot does not check who can apply.");
-      expect(link(el, "Something wrong?")).toMatch(
-        /^https:\/\/github\.com\/majuyi\/devspot\/issues\/new\?title=/,
+      expect(link(el, "Something wrong?")).toBe(
+        `/submit?${new URLSearchParams({ url: "https://devspot.test/o/today", note: "What is wrong with this listing: " }).toString()}`,
       );
     });
 
