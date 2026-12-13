@@ -396,11 +396,12 @@ export async function applyVerification(
   id: string,
   result: VerifyResult,
   now: Date,
+  from: "published" | "review" = "published",
 ): Promise<void> {
   if (result.outcome === "unreachable") return;
   // updateMany: a row a reviewer changed or removed mid-pass is skipped, not an error.
   await db.opportunity.updateMany({
-    where: { id, status: "published" },
+    where: { id, status: from },
     data:
       result.outcome === "closed"
         ? { status: "closed", statusReason: result.reason, closedAt: now, lastVerifiedAt: now }

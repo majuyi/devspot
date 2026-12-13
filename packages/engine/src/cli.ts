@@ -136,7 +136,7 @@ async function main(argv: string[]): Promise<number> {
     await db.$disconnect();
     log("verify.finished", summary);
     console.error(
-      `verified ${summary.verified}, closed ${summary.closed}, unreachable ${summary.unreachable} of ${summary.checked}`,
+      `verified ${summary.verified}, closed ${summary.closed}, unreachable ${summary.unreachable} of ${summary.checked}; closed ${summary.closedInReview} past their date in review`,
     );
     return 0;
   }
