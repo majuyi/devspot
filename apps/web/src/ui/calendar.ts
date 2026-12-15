@@ -176,8 +176,21 @@ export function feedPath(p: Partial<Omit<CalendarParams, "month">>): string {
 }
 
 /** `/events?city=lagos`. */
-export function eventsHref(p: { city?: CitySlug; tags?: string[]; cursor?: string } = {}): Route {
-  const extra = p.cursor ? [`cursor=${encodeURIComponent(p.cursor)}`] : [];
+/** `/events`' date pills (board "Events map"): the next 7 days, the next 30, or all. */
+export const EVENT_WINDOWS = { week: 7, month: 30 } as const;
+export type EventWindow = keyof typeof EVENT_WINDOWS;
+export const parseEventWindow = (v: string | string[] | undefined): EventWindow | undefined => {
+  const s = Array.isArray(v) ? v[0] : v;
+  return s === "week" || s === "month" ? s : undefined;
+};
+
+export function eventsHref(
+  p: { city?: CitySlug; tags?: string[]; cursor?: string; when?: EventWindow } = {},
+): Route {
+  const extra = [
+    ...(p.when ? [`when=${p.when}`] : []),
+    ...(p.cursor ? [`cursor=${encodeURIComponent(p.cursor)}`] : []),
+  ];
   const q = query({ city: p.city, tags: p.tags });
   const rest = extra.length ? `${q ? `${q}&` : "?"}${extra.join("&")}` : q;
   return `/events${rest}` as Route;

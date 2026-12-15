@@ -192,11 +192,16 @@ column on the right.
   browse, with the countdown to `startsAt` ("Starts Fri"). Place pills filter by city (a
   city keeps nationwide and online events); `tags` works in the URL. "Next page" links, as
   on browse. Rendered per request.
-- Map view (M4): MapLibre GL, OpenFreeMap tiles (credited "© OpenStreetMap contributors",
-  which also covers the Nominatim pins, ADR 0021), one pin per geocoded event, clustered; a
-  side panel lists events in the current viewport; selecting a pin opens a panel with a
-  countdown and a link. City selector recenters. Non-geocoded events show in the list with a
-  "no map location" note.
+- Map view (M4.2, board "Events map", agreed 2026-11-28): a band over the list with date
+  pills (This week, the next 7 days; This month, the next 30; All dates: `?when=week|month`),
+  Nigeria's outline with a dot per city that has in-person events (amber when one starts
+  within 7 days) and a pill per city beside its dot, linking to that city's events; pills
+  with no room go in a row under the map. Server-rendered: no JavaScript needed. With a city
+  chosen the heading reads "Lagos · 3 events" with "Show all N". The zoom buttons load
+  MapLibre GL and OpenFreeMap tiles only when pressed (credited "© OpenStreetMap
+  contributors", which also covers the Nominatim pins, ADR 0021): one pin per geocoded event,
+  clustered; selecting a pin opens its title, start and link; the panel under the tiles lists
+  the events in view and says how many have no map location, which stay in the list.
 
 ### `/calendar` Calendar
 

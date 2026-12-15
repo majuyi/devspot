@@ -130,7 +130,7 @@ The kind-to-family map and the display words live in one module under
 | **KindTag** | 11px word on the family's tint, `radius-tag` | per family, closed (grey) |
 | **KindChip** | 40px filter link, tinted like the tag, `radius-chip`; "All" selected is `fg` ground with `bg` text | idle, selected |
 | **PlacePill** | 44px link, `surface` ground, urgency dot, name, mono count, `radius-pill`; "Remote" is a place | idle, selected (`fg` ground, `bg` text) |
-| **NigeriaMap** | static server-rendered SVG: outline on `sea`, `land` fill, `land-line` stroke, one dot per city sized by open count and coloured by the most urgent item there | — |
+| **NigeriaMap** | static server-rendered SVG: Natural Earth's 1:50m border in Web Mercator (the tiles' projection, so a dot sits where the tile map puts it) on `sea`, `land` fill, `land-line` stroke, one dot per city sized by open count and coloured by the most urgent item there | — |
 | **CitySelector** | pill showing the current city; links to a city list (works without JS), enhanced to a sheet | none set, set |
 | **DeadlineMoved** | old date struck through in `faint` above the new one | shown for 14 days after the organisation moves a deadline (`previousDeadlineAt`, `deadlineChangedAt`), on rows and the opportunity page |
 | **RequirementsBlock** | heading "Requirements", "As stated by <org>", `prose` text with `white-space: pre-line`, then "devspot does not check who can apply…"; no border | present, absent ("The source does not list requirements.") |
@@ -174,8 +174,9 @@ A deadline at 23:59 in Lagos is treated as date-only (docs/05 §1) and shows no 
 - **Browse:** kind chips and place pills as links under the header; results as grouped rows.
 - **Detail:** single column, `prose` at 68ch; key facts as a 2-column grid from 640px; the
   logo tile beside the title.
-- **Events map (M4):** map fills viewport minus header; list as a sheet on mobile and a
-  360px right panel on desktop.
+- **Events map (M4.2):** as the board: the map band on top with the list as a sheet over
+  it on mobile; from 1024px the band is a sticky card on the left and the list a column of up
+  to 560px on the right. The outline is the home map's; zooming in swaps it for tiles.
 
 ## 9. Visual references
 

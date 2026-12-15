@@ -21,12 +21,15 @@ export function PlacePill({
   tone,
   href,
   selected = false,
+  noun = "open",
 }: {
   name: string;
   count?: number;
   tone?: Tone;
   href: string;
   selected?: boolean;
+  /** What the count counts, for a screen reader: "3 open", or "3 events". */
+  noun?: string;
 }) {
   return (
     <Link
@@ -42,7 +45,7 @@ export function PlacePill({
         <span className="text-date text-[13px] opacity-75">
           <span className="sr-only">, </span>
           {count}
-          <span className="sr-only"> open</span>
+          <span className="sr-only"> {noun}</span>
         </span>
       )}
     </Link>
