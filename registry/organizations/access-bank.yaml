@@ -1,0 +1,25 @@
+slug: access-bank
+name: Access Bank
+category: employer
+homepageUrl: https://www.accessbankplc.com
+description: >
+  Lagos-headquartered bank with subsidiaries across Africa. Its careers site lists roles in
+  Nigeria and abroad, including technology roles and graduate programmes.
+country: NG
+city: lagos
+sources:
+  - name: careers
+    kind: api
+    url: https://apply.workable.com/api/v1/widget/accounts/access-bank
+    adapter: workable
+    cadence: rolling
+    filter:
+      departments: [Information Technology]
+      titles: [engineer, developer, programmer, software, data scientist, data analyst,
+        data engineer, analytics, machine learning, ai, designer, ux, ui, product, devops,
+        sre, qa, cloud, mobile, android, ios, frontend, backend, full stack, fullstack,
+        cyber, security analyst, graduate trainee, trainee, intern, internship]
+      countries: [NG]
+    notes: >
+      Workable public board behind careers.accessbankplc.com (account access-bank). Most of
+      the board is subsidiaries abroad; the filter keeps Nigeria only. Verified 2026-12-15.
