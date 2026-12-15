@@ -195,7 +195,13 @@ describe.skipIf(!hasDb)("verifyPublished against Postgres", () => {
     const http = httpFor({ gone: 404, down: 500 });
 
     const summary = await verifyPublished(db, http, { now: NOW, organizationId });
-    expect(summary).toEqual({ checked: 3, verified: 1, closed: 1, unreachable: 1 });
+    expect(summary).toEqual({
+      checked: 3,
+      verified: 1,
+      closed: 1,
+      unreachable: 1,
+      closedInReview: 0,
+    });
     expect(await statusOf(gone.id)).toMatchObject({
       status: "closed",
       statusReason: "http-404",
@@ -233,6 +239,44 @@ describe.skipIf(!hasDb)("verifyPublished against Postgres", () => {
     } as unknown as HttpClient;
     await verifyPublished(db, http, { now: NOW, organizationId });
     expect(await statusOf(row.id)).toMatchObject({ status: "review", closedAt: null });
+  });
+
+  it("invariant 7: closes a row waiting in review once its date passed, with no request", async () => {
+    const over = await add("review-over", { status: "review", deadlineAt: ago(48) });
+    const eventOver = await add("review-event", {
+      status: "review",
+      kind: "event",
+      deadlineAt: ago(72),
+      startsAt: ago(30),
+    });
+    const eventAhead = await add("review-event-ahead", {
+      status: "review",
+      kind: "event",
+      deadlineAt: ago(72),
+      startsAt: ago(-48),
+    });
+    const recent = await add("review-recent", { status: "review", deadlineAt: ago(5) });
+    const undated = await add("review-undated", { status: "review" });
+    const requested: string[] = [];
+    const http = {
+      get: async (url: string) => {
+        requested.push(url);
+        return { url, status: 200, headers: {}, body: "<p>Open</p>" };
+      },
+    } as unknown as HttpClient;
+
+    const summary = await verifyPublished(db, http, { now: NOW, organizationId });
+    expect(summary.closedInReview).toBe(2);
+    expect(requested).toEqual([]);
+    expect(await statusOf(over.id)).toMatchObject({
+      status: "closed",
+      statusReason: "date-passed",
+      closedAt: NOW,
+    });
+    expect(await statusOf(eventOver.id)).toMatchObject({ status: "closed" });
+    for (const row of [eventAhead, recent, undated]) {
+      expect(await statusOf(row.id)).toMatchObject({ status: "review", closedAt: null });
+    }
   });
 
   it("never reopens a closed row", async () => {

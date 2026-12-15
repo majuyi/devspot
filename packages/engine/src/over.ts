@@ -17,7 +17,7 @@ function lastDate({ kind, deadlineAt, startsAt, endsAt }: DatedTarget): Date | n
 /**
  * Invariant 7 (docs/03 §4): more than 24 hours past its last date, an item is closed. The
  * loader applies it on the way in, so a listing already over is never published, and verify
- * applies it to published rows.
+ * applies it to published rows and to rows waiting in review.
  */
 export function isOver(target: DatedTarget, now: Date): boolean {
   const last = lastDate(target);
