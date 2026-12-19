@@ -162,6 +162,14 @@ whether it is virtual. A stated venue wins over the virtual flag, which Bevy set
 in-person DevFests with external registration. The pages are 500 to 750 KB, over the
 fixture body limit; they are kept gzipped.
 
+The luma adapter reads a community's Luma calendar through its public listing
+(`api.lu.ma/calendar/get-items?calendar_api_id=<cal-…>&period=future`; robots.txt disallows
+only `/insights/`): each upcoming event's name, start and end, whether it is online, and its
+venue. Each new event's page on luma.com gives the description, a ProseMirror document in
+`__NEXT_DATA__`. The source's filter is asked by country first, so a global calendar can be
+kept to Nigeria. Many Nigerian communities post from an organiser's personal calendar; that
+calendar is the community's own page.
+
 The mlh adapter reads a season page (mlh.com/seasons/<year>/events), which renders every
 event as JSON in `<script data-page="app">`. MLH's own event pages have no description, so
 items come from the listing alone: name, start and end in UTC, location, focus and diversity

@@ -1,0 +1,17 @@
+slug: codable-meetup
+name: Codable Meetup
+category: community
+homepageUrl: https://luma.com/codablemeetup
+description: >
+  Lagos community for Swift, iOS and AI developers. In-person hangouts, talks and app launch
+  events in Lagos.
+country: NG
+city: lagos
+sources:
+  - name: events
+    kind: api
+    url: https://api.lu.ma/calendar/get-items?calendar_api_id=cal-4EfKxvXTFGDP36G&period=future
+    adapter: luma
+    cadence: monthly
+    notes: >
+      Luma calendar. 3 events in Lagos in the 12 months to December 2026. Verified 2026-12-19.

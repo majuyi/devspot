@@ -5,6 +5,7 @@ import devpost from "./devpost.js";
 import googleAccelerator from "./google-accelerator.js";
 import greenhouse from "./greenhouse.js";
 import hng from "./hng.js";
+import luma from "./luma.js";
 import mlh from "./mlh.js";
 import outreachy from "./outreachy.js";
 import workable from "./workable.js";
@@ -19,6 +20,7 @@ export const ADAPTERS: ReadonlyMap<string, Adapter> = new Map(
     googleAccelerator,
     greenhouse,
     hng,
+    luma,
     mlh,
     outreachy,
     workable,

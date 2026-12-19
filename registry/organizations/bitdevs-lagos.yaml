@@ -1,0 +1,18 @@
+slug: bitdevs-lagos
+name: BitDevs Lagos
+category: community
+homepageUrl: https://luma.com/calendar/cal-9OXhUaurKrm9TeS
+description: >
+  Lagos community for people building on Bitcoin and related protocols. Monthly in-person
+  meetups, usually at theBUNKer in Yaba.
+country: NG
+city: lagos
+sources:
+  - name: events
+    kind: api
+    url: https://api.lu.ma/calendar/get-items?calendar_api_id=cal-9OXhUaurKrm9TeS&period=future
+    adapter: luma
+    cadence: monthly
+    notes: >
+      Luma calendar. 10 meetups in Lagos in the 12 months to December 2026. api.lu.ma's
+      robots.txt disallows only /insights/. Verified 2026-12-19.
